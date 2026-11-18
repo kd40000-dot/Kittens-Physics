@@ -16,6 +16,11 @@
  }
  function buildSnapshot(){
    var result={owner:owns(),pending:false,at:Date.now(),prices:[]};
+   // Track science from deterministic offline events when the queued item
+   // costs science, even when its ordinary production rate is zero.
+   if(result.owner&&global.KittensScienceTracker&&typeof global.KittensScienceTracker.snapshot==='function'){
+     result.scienceModel=global.KittensScienceTracker.snapshot();
+   }
    if(!activeGame()||!result.owner)return result;
    var q=game.time.queue,first=q.queueItems[0];
    if(!first)return result;

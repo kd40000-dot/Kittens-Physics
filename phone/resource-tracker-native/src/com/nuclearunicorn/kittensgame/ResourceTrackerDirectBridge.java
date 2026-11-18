@@ -77,6 +77,9 @@ public final class ResourceTrackerDirectBridge {
             String title = data.optString("title", name);
             ResourceTrackerService.writeSnapshot(context, true, name, title,
                     data.optDouble("value"), data.optDouble("max"), data.optDouble("rate"));
+            ResourceTrackerService.writeScienceModel(context, "science".equals(name)
+                && data.optJSONObject("offlineScience") != null
+                ? data.optJSONObject("offlineScience").toString() : null);
             ResourceTrackerService.start(context);
             return "{\"ok\":true}";
         } catch (Throwable error) {

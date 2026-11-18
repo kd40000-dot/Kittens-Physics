@@ -100,6 +100,11 @@ public class ResourceTrackerService extends Service {
             .apply();
     }
 
+    static void writeScienceModel(Context c, String model) {
+        c.getSharedPreferences(PREFS, MODE_PRIVATE).edit()
+            .putString("science_model", model == null ? "" : model).apply();
+    }
+
     private static double readDouble(SharedPreferences p, String key) {
         return Double.longBitsToDouble(p.getLong(key, Double.doubleToRawLongBits(0.0)));
     }
@@ -164,10 +169,20 @@ public class ResourceTrackerService extends Service {
         if (max > 0) value = Math.min(max, value);
         value = Math.max(0.0, value);
 
+        boolean estimatedScience = false;
+        if ("science".equals(p.getString("name", ""))) {
+            ScienceProjection.Result estimate = ScienceProjection.compute(
+                base, max, rate, System.currentTimeMillis() - at,
+                p.getString("science_model", ""));
+            value = estimate.value;
+            estimatedScience = estimate.projected;
+        }
+
         boolean full = max > 0 && value >= max - Math.max(1e-9, max * 1e-9);
         String chip = shortNumber(value);
         String amount = max > 0 ? chip + " / " + shortNumber(max) : chip;
-        String rateText = rate == 0 ? "Tracking Kittens Game resource" : signed(rate) + "/s";
+        String rateText = estimatedScience ? "Estimated offline science · reconciles on game update"
+            : rate == 0 ? "Tracking Kittens Game resource" : signed(rate) + "/s";
 
         Intent launch = getPackageManager().getLaunchIntentForPackage(getPackageName());
         PendingIntent content = null;

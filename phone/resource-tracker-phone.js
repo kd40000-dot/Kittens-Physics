@@ -33,13 +33,18 @@
       // Offline production continues while the WebView sleeps, so retain rate.
       rate=(Number(game.getResourcePerTick(r.name,true))||0)*(Number(game.ticksPerSecond)||0);
     }catch(e){}
-    return {
+    var result={
       name:r.name,
       title:r.title||r.name,
       value:Number(r.value)||0,
       max:Number(r.maxValue)||0,
       rate:Number(rate)||0
     };
+    if(r.name==='science' && global.KittensScienceTracker &&
+       typeof global.KittensScienceTracker.snapshot==='function'){
+      result.offlineScience=global.KittensScienceTracker.snapshot();
+    }
+    return result;
   }
 
   function requestNotificationPermission(done){

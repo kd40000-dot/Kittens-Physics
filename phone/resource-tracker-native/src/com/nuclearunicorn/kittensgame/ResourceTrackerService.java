@@ -148,6 +148,13 @@ public class ResourceTrackerService extends Service {
             if (!Double.isFinite(required) || !Double.isFinite(value) || !Double.isFinite(rate)) return;
             if (max > 0 && max + 1e-9 < required) return;
             double projected = value + Math.max(0.0, elapsed) * rate;
+            if ("science".equals(p.optString("name"))) {
+                JSONObject scienceModel = state.optJSONObject("scienceModel");
+                if (scienceModel != null) {
+                    projected = ScienceProjection.compute(value, max, rate,
+                        now - sampled, scienceModel.toString()).value;
+                }
+            }
             if (max > 0) projected = Math.min(max, projected);
             if (projected + Math.max(1e-8, required * 1e-9) < required) return;
         }

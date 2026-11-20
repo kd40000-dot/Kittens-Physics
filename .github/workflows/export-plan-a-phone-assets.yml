@@ -29,7 +29,12 @@ jobs:
           cp phone/live-sync-phone.js out/phone/
           cp phone/live-sync-ui.js out/phone/
           cp phone/resource-tracker-phone.js out/phone/
+          cp phone/science-tracker-phone.js out/phone/
+          cp phone/background-queue-phone.js out/phone/
+          cp phone/resource-event-eta.js out/phone/
           cp phone/patch-mobile-options-iwguard.py out/phone/
+          cp phone/patch-offline-science-calendar.py out/phone/
+          cp phone/patch-pairing-code-decimal.py out/phone/
       - uses: actions/upload-artifact@v4
         with:
           name: Kittens-Phone-Sync-Assets

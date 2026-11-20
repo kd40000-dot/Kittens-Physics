@@ -1,0 +1,59 @@
+name: Handoff documentation check
+
+# Check that future code changes also update the authoritative handoff.
+# This workflow checks for changed files; it does not write or verify prose.
+on:
+  push:
+    branches:
+      - live-sync-realtime
+  pull_request:
+    branches:
+      - live-sync-realtime
+
+permissions:
+  contents: read
+
+jobs:
+  handoff:
+    name: Project handoff included
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Check changed code is accompanied by updated handoff
+        shell: bash
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+
+          if [[ -z "${BASE_SHA}" || "${BASE_SHA}" =~ ^0+$ ]]; then
+            echo "No comparable base SHA (first push); handoff check skipped."
+            exit 0
+          fi
+
+          git cat-file -e "${BASE_SHA}^{commit}"
+          git cat-file -e "${HEAD_SHA}^{commit}"
+          files="$(git diff --name-only "${BASE_SHA}" "${HEAD_SHA}")"
+          printf 'Files changed:\n%s\n' "${files}"
+
+          # README/docs and this check's own definition do not represent
+          # application code that demands handoff revision.
+          source_files="$(printf '%s\n' "${files}" |
+            grep -Ev '(^$|\.md$|\.txt$|^\.github/workflows/handoff-check\.yml$)' || true)"
+          if [[ -z "${source_files}" ]]; then
+            echo "No application/build code modified; no handoff change required."
+            exit 0
+          fi
+
+          if ! printf '%s\n' "${files}" | grep -Fxq 'PROJECT_HANDOFF.md'; then
+            echo "::error::Application/build code changed without updating PROJECT_HANDOFF.md."
+            echo "Update the canonical project handoff in the same PR/push."
+            echo "For sequential GitHub Contents API writes, this check can be temporarily red until the handoff commit is pushed."
+            exit 1
+          fi
+
+          echo "PROJECT_HANDOFF.md was updated alongside changed code."

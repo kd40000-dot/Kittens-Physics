@@ -9,7 +9,8 @@
   function num(v) { v = Number(v); return isFinite(v) ? v : 0; }
   function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
   function researched(manager, name) {
-    try { return !!manager.get(name).researched; } catch (e) { return false; }
+    try { return !!(manager.get ? manager.get(name) : manager.getPerk(name)).researched; }
+    catch (e) { return false; }
   }
   function effect(g, name) { try { return num(g.getEffect(name)); } catch (e) { return 0; } }
   function probability(p) { return clamp(num(p), 0, 1); }
@@ -223,6 +224,8 @@
       return null;
     }
     var direction = expected > 1e-12 ? 'cap' : expected < -1e-12 ? 'zero' : null;
+    if (direction === 'cap' && res.name === 'unicorns' && max > 2 && passive <= 0 &&
+        !events.some(function(e){ return e.key === 'rift'; })) return {direction:null};
     if (!direction || (direction === 'cap' && !(max > value)) ||
         (direction === 'zero' && value <= 0)) return {direction:null};
     var target = direction === 'cap' ? max : 0;

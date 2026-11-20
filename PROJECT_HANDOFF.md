@@ -16,7 +16,7 @@ Give the new assistant the permanent URL above and say:
 
 | Component | Current working branch / source | State as of 2026-11-20 |
 |---|---|---|
-| Phone app | `live-sync-realtime` | **Last signed delivered APK: v1006125** (v1006126 is a rollback). Probabilistic event-aware resource ETA **implemented in repo source but not yet shipped in an APK** because the original private signing key is unavailable in this tool session. See [phone/PROBABILISTIC-RESOURCE-ETA-2026-11-20.md](phone/PROBABILISTIC-RESOURCE-ETA-2026-11-20.md). |
+| Phone app | `live-sync-realtime` | **Latest signed APK: v1006127**, versionName `1.6.1`, package `com.nuclearunicorn.kittensgame`: probabilistic “to cap” / “to zero” resource ETA plus all previous v1006125 science, background queue, duodecimal, Dracula, Vietnamese and Live Sync. **v1006128 is an in-place rollback**, not a new feature. Physical phone testing pending. |
 | Watch Iron Will HUD + Live Sync + duodecimal | `kittens-hud-ironwill-live-sync` | **Wear app 1.1.5**; custom glyphs added; build workflow patches versionCode **17 → 18**. Watch APK from CI has a temporary signing key; may not update the installed watch app. |
 | Historical/default | `main` | Older split-out watch repository snapshot, **not** the authoritative current phone/watch build. |
 | Core game engine source | `nuclear-unicorn/kittensgame` commit `781e379f79f1e7512d168849cba21ed111502644` | Pinned upstream source for watch build and reference for phone game logic. |
@@ -39,9 +39,13 @@ Give the new assistant the permanent URL above and say:
 
 ## 3. Phone release progression / current delivered artifacts
 
-The **latest source-only phone change** (2026-11-20) is **probabilistic event-aware "to cap"/"to zero" ETA**, tracked as [phone/PROBABILISTIC-RESOURCE-ETA-2026-11-20.md](phone/PROBABILISTIC-RESOURCE-ETA-2026-11-20.md). The implementation is committed and CI-tested but **no APK signed with the required existing certificate has been produced**: original phone private signing key is not present in the current container/repository. The correct new versionCode must exceed **1006126**. Do not call the source-only patch installed, or send it as a signed APK. Source checkpoint `checkpoint-phone-v1006125-before-event-eta`; portable source bundle `Kittens-Phone-Probabilistic-Event-ETA-Source-Patch.zip` SHA256 `feb6a498f892762708dbcadfa0953c6c61e03c52dbf7ba28ecac814f9b32148e`. Keep the signed v1006125 until the original signing key becomes available for in-place upgrade.
+**Latest signed phone release (2026-11-20):** **v1006127** probabilistic resource ETA, `Kittens-Phone-1.6.1-Probabilistic-Resource-ETA-v1006127.apk`, SHA-256 `6ac1f716033e752b3a81db007c69ae219d63b4fcb1e1adfc458d3cfbea698814`; downloaded/generated and ZIP/alignment/APK v2-v3 certificate verified with the **original** private phone signing key. **Direct in-place update** on current custom package should be possible, no uninstall. Backed up under `/Kittens Game/` in ChatGPT Library. The original v1006125 core game scripts and all three DEX classes were preserved byte-for-byte; only event-ETA JS, two HTML script references and manifest versionCode changed. GitHub [release notes](phone/PROBABILISTIC-RESOURCE-ETA-2026-11-20.md).
 
-The current delivered **science** test release is:
+**Matching rollback:** `Kittens-Phone-ROLLBACK-PreEventETA-v1006128.apk`, SHA-256 `eadef66016996edb40f5defe7c91e267714269c189d8798bb6af27121e67756c`, the exact pre-feature **v1006125 code and game assets** repackaged under **versionCode 1006128** for an in-place rollback from v1006127. Signed with the same key, tested ZIP/signature, saved in Library. **VersionCode 1006128 is NOT the newest feature version**; future app builds must use **1006129 or higher** if installing over this rollback.
+
+Source checkpoint: `checkpoint-phone-v1006125-before-event-eta`. The previously signed build kit was recovered privately in this session; no private signing key/password is committed to GitHub. To re-sign in a future chat, recover this same existing key privately. Source patch archive `Kittens-Phone-Probabilistic-Event-ETA-Source-Patch.zip` SHA256 `feb6a498f892762708dbcadfa0953c6c61e03c52dbf7ba28ecac814f9b32148e`.
+
+**Earlier releases / checkpoints (do not confuse with newest feature APK):**
 
 - **v1006125**: `Kittens-Phone-1.6.1-IronWill-Science-v1006125.apk`, SHA-256 `586a18b0f6696058a749333c8872beb1171e80624f278b69846a4bcf8363973d`. See [phone/IRONWILL-SCIENCE-TRACKING-v1006125.md](phone/IRONWILL-SCIENCE-TRACKING-v1006125.md). **Not confirmed by the user to have passed physical device testing yet.**
 - **v1006126 is NOT the next feature release**: `Kittens-Phone-ROLLBACK-PreScience-v1006126.apk` deliberately restores **v1006123 game behavior** with a higher Android versionCode so it can install over v1006125, SHA-256 `832391dc5a76ab76f2e4d682fb8c8216cbd47dc7f946e3436bae57d087e178b0`. If installed, ask/check which behavior is actually running.
@@ -55,9 +59,9 @@ The current delivered **science** test release is:
 
 **Phone APK signing certificate SHA-256** (verify on every build): `cee878525f494d32a8652178f37697e1e34be015f23b14f67c7db77ecefb76d5`.
 
-**Signing-key caution:** The phone private PKCS12/keystore and password were available in the private per-session build environment, **not committed to GitHub**. Container paths from a previous chat are not guaranteed to exist in a future session. Do not regenerate a new signing key and claim an in-place upgrade. Recover/reuse authorized existing signing material privately; never publish it to GitHub or show credentials in chat.
+**Signing-key caution:** Original private phone PKCS12 signing material was recovered from an authorized **private** build kit for the v1006127 and v1006128 builds, but it is **not committed to GitHub**. Container paths/credentials from this chat may not be present next time. Do not regenerate a signing key and claim in-place upgrade; recover the existing private key, verify cert SHA-256, and do not publish credentials.
 
-Library entries: `/Kittens Game/Kittens-Phone-1.6.1-IronWill-Science-v1006125.apk`, `/Kittens Game/Kittens-Phone-ROLLBACK-PreScience-v1006126.apk`, `/Kittens Game/Kittens-Phone-1.6.1-BackgroundQueue-v1006123.apk`, `/Kittens Game/Kittens-Phone-ROLLBACK-PreBackgroundQueue-v1006124.apk`, plus earlier versions. Verify via Library list before referencing.
+Library entries: `/Kittens Game/Kittens-Phone-1.6.1-Probabilistic-Resource-ETA-v1006127.apk`, `/Kittens Game/Kittens-Phone-ROLLBACK-PreEventETA-v1006128.apk`, `/Kittens Game/Kittens-Phone-1.6.1-IronWill-Science-v1006125.apk`, `/Kittens Game/Kittens-Phone-ROLLBACK-PreScience-v1006126.apk`, `/Kittens Game/Kittens-Phone-1.6.1-BackgroundQueue-v1006123.apk`, `/Kittens Game/Kittens-Phone-ROLLBACK-PreBackgroundQueue-v1006124.apk`, plus earlier versions. Verify via Library list before referencing.
 
 ## 4. Phone: features and architecture
 
@@ -84,14 +88,14 @@ Library entries: `/Kittens Game/Kittens-Phone-1.6.1-IronWill-Science-v1006125.ap
 - Native `ScienceProjection.compute` updates the chip estimate while the WebView is asleep, with explicit `Estimated offline science` description. **Estimated is not confirmed saved science**; sync/real game is canonical. It is disabled when phone knows watch owns the save.
 - Monitor science events, cap behavior, purchased technologies/costs, meteors, save/reload and watch handoff on real device. A stale owner state while backgrounded remains a risk.
 
-### 4e. Probabilistic "to cap" and "to zero" time (source implemented 2026-11-20; unsigned/not installed)
+### 4e. Probabilistic "to cap" and "to zero" time (SIGNED PHONE APK v1006127, 2026-11-20; physical UI untested)
 
 - `phone/resource-event-eta.js` wraps the **existing native game.getDetailedResMap()** resource tooltip used in the phone's expanded resource rows; uses original localized `res.toCap`/`res.toZero` labels and `game.toDisplaySeconds()` formatting, with `~` for uncertain event times. Continuous-only resources are left unchanged. **Do not edit native notification ETA instead**; the requested feature is the in-game resource details panel.
 - Calculates ETA from current continuous production/consumption **plus** all supported active discrete calendar event sources: astronomy science/star charts (auto-observed only), meteor minerals/iron/science (Mining, Prospecting, Celestial Mechanics, academy bonus), unicorn births/rifts, alicorn arrivals, ivory meteors, Iron Will zebra arrivals. Includes researched upgrades, effects, Iron Will modifiers, Black Sky and foreground/offline event reward differences.
 - Computes first-passage expected waiting times for single-event sources and a deterministic-seeded Monte Carlo estimate with 384 trials for combined sources, falling back to average drift on very long horizons. Avoids erroneously treating one large event award as a continuous fractional accumulation. Manual Observe clicks are not predicted. Estimates may differ from deterministic offline fast-forward, especially in short intervals; existing offline science/event ledger remains unchanged.
 - `phone/patch-resource-event-eta.py` installs the script once in **both** `assets/public/index.html` and `index-mobile.html` after the dozenal formatter; patch verified idempotent against actual v1006125 HTML assets.
 - `phone/test-resource-event-eta.cjs` tests scientific/meteor/negative/mixed/time/loc/conditional scenarios. Tests and syntax passed in GitHub Action **44694049001**; `.github/workflows/export-plan-a-phone-assets.yml` also bundles implementation and installer.
-- Important limitation: **source-only, not yet an updated, signed phone APK**. The current container has signed v1006125 but no private signing keystore. Re-signing with a different key would block in-place upgrades and risk user saves. Need to securely recover existing private signing material, repackage and sign with certificate SHA256 `cee878525f494d32a8652178f37697e1e34be015f23b14f67c7db77ecefb76d5`, versionCode `>1006126`, verify, then physical test. Do not claim signed APK exists.
+- **Shipped as signed v1006127** using original signing key, cert SHA256 `cee878525f494d32a8652178f37697e1e34be015f23b14f67c7db77ecefb76d5`. Preserves original game/DEX bytes; both phone HTML entry points load new event-ETA JS. Source tests and release validations passed; still needs physical device inspection, especially near event thresholds and mixed positive/negative passive rate. In-place rollback APK v1006128 restores v1006125 behavior.
 - Code+details: [phone/PROBABILISTIC-RESOURCE-ETA-2026-11-20.md](phone/PROBABILISTIC-RESOURCE-ETA-2026-11-20.md). Rollback source branch: `checkpoint-phone-v1006125-before-event-eta`.
 
 ### 4d. Refining and duodecimal UI
@@ -126,7 +130,7 @@ Library entries: `/Kittens Game/Kittens-Phone-1.6.1-IronWill-Science-v1006125.ap
 1. Confirm last installed phone version/behavior and backed-up save; use Library source APK if current one is missing. Verify SHA, package ID and signing cert.
 2. Decode base APK using apktool; update targeted `assets/public/...` and/or game scripts. Both `assets/public/index.html` and `index-mobile.html` must load all hooks in the correct order.
 3. For native changes, compile Java sources with [CI native build workflow](.github/workflows/build-phone-resource-tracker-native.yml); insert resulting DEX appropriately. Ensure `notification_cat` resource and native class bridge, permissions and app manifest survive.
-4. Increment Android versionCode **above every previously installed APK you intend to update** (note rollback builds already use v1006126). Keep `versionName 1.6.1` unless approved.
+4. Increment Android versionCode **above every previously installed APK you intend to update** (rollbacks already use v1006128; **next code 1006129+** if the user might have installed that rollback). Keep `versionName 1.6.1` unless approved.
 5. apktool build → zipalign → apksigner with **same private existing phone key** → `apksigner verify --verbose --print-certs` → ZIP integrity and manifest/asset/script checks. Do not ship a CI DEX zip as an APK.
 6. Test science and event logic, empty/full queue, Live Sync phone vs watch ownership, pause/reopen, cat icon, status-bar values, six-digit decimal pairing, PUA glyphs, refine-all and undo. Separate tests you ran from tests that need the user's physical phone.
 7. Save verified APK + optional in-place rollback to ChatGPT Library and provide only **exact sandbox paths verified in current runtime**. Update this handoff, release note, and any relevant checkpoints **before declaring work done**.
@@ -141,7 +145,7 @@ Library entries: `/Kittens Game/Kittens-Phone-1.6.1-IronWill-Science-v1006125.ap
 
 ## 8. Current known issues / work not yet proven
 
-0. **New native-style probabilistic ETA** is only a tested source patch until original phone signing material can be recovered. No v1006127 APK has been produced or physically tested. Some scripted/rare event families such as temporal paradox void are not modeled rather than fabricated.
+0. **v1006127 probabilistic ETA APK** is now signed and installable, but **not yet physically tested on Fairphone 6**. Confirm “~” timing appears alongside the native “to cap”/“to zero” labels, mixed continuous/event timing and localized base-12 text display. Some event families such as temporal paradox void remain outside the model. If broken, in-place rollback **v1006128** restores exact v1006125 assets and native classes.
 
 1. **v1006125 science model**: not yet physically tested on Fairphone 6; evaluate whether projected science agrees with actual values on reopen across many small background wake-ups, including Celestial Mechanics/meteor bonuses, caps, and queued spends.
 2. **v1006123 queue executor**: hidden WebView may be frozen/killed; notification service cannot guarantee execution at affordability time. Avoid representing a projected value as an actual purchase.
@@ -151,7 +155,7 @@ Library entries: `/Kittens Game/Kittens-Phone-1.6.1-IronWill-Science-v1006125.ap
 6. **Phone project reproducibility**: consolidate patch-only APK modifications into a complete reproducible source/build pipeline to prevent losing earlier changes.
 7. **Status-bar behavior**: some Android system behavior (promotion, chip tint, background scheduling) requires physical testing; honor reported device behavior rather than assuming static checks prove it.
 
-**No user confirmation recorded yet** that the v1006125 background science tracking works correctly on the real phone, or that the duodecimal watch test APK can update the current watch installation.
+**No user confirmation recorded yet** that the v1006127 probabilistic ETAs or v1006125 background science tracking work correctly on the real phone, or that the duodecimal watch APK can update the existing watch installation.
 
 ## 9. Mandatory handoff upkeep after every future change
 

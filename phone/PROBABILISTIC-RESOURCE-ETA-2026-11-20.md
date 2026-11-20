@@ -1,6 +1,14 @@
 # Probabilistic resource ETA — phone source implementation (2026-11-20)
 
-**Status: SOURCE IMPLEMENTED, TESTED, NOT SHIPPED AS APK.** No in-place-installable APK has been produced for this change, because the original private phone signing key is not available in the current session. The last signed phone APK is still **v1006125**, and the higher-versionCode **v1006126** is a rollback package that restores v1006123 behavior. Do not claim this event ETA is installed on the user's phone.
+**Status: SIGNED APK BUILT AND VERIFIED 2026-11-20; PHYSICAL DEVICE TEST PENDING.**
+
+**Updated APK:** `Kittens-Phone-1.6.1-Probabilistic-Resource-ETA-v1006127.apk`
+- VersionName `1.6.1`, versionCode **1006127**, package `com.nuclearunicorn.kittensgame`.
+- SHA-256: `6ac1f716033e752b3a81db007c69ae219d63b4fcb1e1adfc458d3cfbea698814`.
+- Android v2/v3 signatures valid; certificate SHA-256 `cee878525f494d32a8652178f37697e1e34be015f23b14f67c7db77ecefb76d5` **matches all preceding custom phone builds**. In-place installation is supported; do not uninstall.
+- Backed up to ChatGPT Library: `/Kittens Game/Kittens-Phone-1.6.1-Probabilistic-Resource-ETA-v1006127.apk`.
+
+**In-place rollback:** `Kittens-Phone-ROLLBACK-PreEventETA-v1006128.apk` contains the original **v1006125 code/assets** unchanged except AndroidManifest versionCode **1006128** and renewed APK signing. SHA-256 `eadef66016996edb40f5defe7c91e267714269c189d8798bb6af27121e67756c`. Also backed up in `/Kittens Game/`. Installing over v1006127 returns to the science-tracking release without deleting data.
 
 ## Checkpoint
 GitHub source rollback branch: `checkpoint-phone-v1006125-before-event-eta`.
@@ -30,13 +38,21 @@ The estimator intentionally uses **automatic** rather than guessed player observ
 - Node syntax check passed.
 - `phone/patch-resource-event-eta.py` verified idempotently on extracted v1006125 HTML entry points; the script tag appears exactly once in both files and loads after duodecimal scripts.
 - Source patch archive `Kittens-Phone-Probabilistic-Event-ETA-Source-Patch.zip` ZIP integrity verified, SHA-256 `feb6a498f892762708dbcadfa0953c6c61e03c52dbf7ba28ecac814f9b32148e`.
-- **Not device-tested** and **not packaged as an in-place upgradable signed APK**.
+- **Not device-tested**; APK now packaged and signed for in-place upgrade.
 
-## Release / signing prerequisite
+## Final APK build and signing (verified)
 
-The expected next feature versionCode should exceed **1006126**, because 1006126 already exists as the pre-science rollback APK. Increment versionCode while keeping package `com.nuclearunicorn.kittensgame`, versionName `1.6.1`, and signing certificate SHA-256 `cee878525f494d32a8652178f37697e1e34be015f23b14f67c7db77ecefb76d5`.
+1. Verified baseline original v1006125 APK SHA-256: `586a18b0f6696058a749333c8872beb1171e80624f278b69846a4bcf8363973d`.
+2. Recovered the **existing** private PKCS12 signing key from the user's **private authorized build kit** (outside GitHub). Verified its certificate digest before signing. The key and password **were not committed or published**.
+3. Confirmed the patch JS and installer extracted from the existing source ZIP have the exact same Git blob SHA as source committed in `live-sync-realtime`.
+4. Used `apktool d -s` on the original v1006125 APK to **preserve the original classes.dex, classes2.dex, and classes3.dex byte-for-byte**. Applied `phone/patch-resource-event-eta.py` to both HTML entry points and inserted `phone/resource-event-eta.js`. Updated `apktool.yml` to versionCode **1006127**; retained `versionName 1.6.1`.
+5. Rebuilt using apktool, aligned with Android `zipalign -p 4`, signed with the original private PKCS12 signing key via apksigner, and verified Android v2 and v3 signatures, certificate match, zipalign and ZIP integrity. Re-decoded the signed APK to check version and Android package ID.
+6. Compared signed APK contents to original v1006125: **all three DEX files, `assets/public/game.js`, calendar, all original duodecimal/science/queue/notification JS files were byte-for-byte unchanged**. Both `index.html` and `index-mobile.html` include the ETA script exactly once; no feature files were removed.
+7. Built separate **v1006128 rollback** from the unchanged original v1006125 APK, with only AndroidManifest versionCode altered (and signature entries regenerated). Signed with same cert; APK signatures and byte-for-byte game content were verified.
 
-The private phone signing keystore is **not in GitHub, nor available in the current file/container environment**. A new key will not allow an in-place update, and the user must not uninstall to try it. Future session: securely recover the original existing signing key / configure a private CI secret; use the signed v1006125 APK from ChatGPT Library as base; patch both HTML entry points, align, sign with original key, verify APK v2/v3 signature, and test on Fairphone. Do not store keystore passwords or signing keys in docs or GitHub source.
+**Remaining limitation:** no physical Fairphone 6 UI/ETA or background handling test has been performed. The event model provides probabilistic estimates, not guaranteed event times. Other rarer event classes outside the supported list are not included.
+
+Original signing material is still **not in GitHub**. A future session must securely recover the same private key to produce any further in-place updates. Do not generate a different key or commit private credentials.
 
 ## Reference
 

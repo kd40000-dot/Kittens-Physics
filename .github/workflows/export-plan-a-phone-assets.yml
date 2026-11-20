@@ -14,6 +14,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Run resource-event ETA tests
+        shell: bash
+        run: |
+          node --check phone/resource-event-eta.js
+          node phone/test-resource-event-eta.cjs
+          python3 -m py_compile phone/patch-resource-event-eta.py
       - name: Bundle phone sync assets
         shell: bash
         run: |
@@ -32,6 +38,7 @@ jobs:
           cp phone/science-tracker-phone.js out/phone/
           cp phone/background-queue-phone.js out/phone/
           cp phone/resource-event-eta.js out/phone/
+          cp phone/patch-resource-event-eta.py out/phone/
           cp phone/patch-mobile-options-iwguard.py out/phone/
           cp phone/patch-offline-science-calendar.py out/phone/
           cp phone/patch-pairing-code-decimal.py out/phone/

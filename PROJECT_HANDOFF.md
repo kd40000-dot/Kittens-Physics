@@ -1,0 +1,158 @@
+# Kittens Game — continuing project handoff
+
+> **READ THIS FIRST in every new chat/session.** Last manually reconciled: **2026-11-20**. This is the **authoritative, maintained project handoff**. It is not a generated changelog and cannot update itself from a chat that is no longer running. Every future change to either app should update this file **in the same work session**. See [AGENTS.md](AGENTS.md) and the handoff CI check.
+
+**Permanent URL:** https://github.com/kd40000-dot/KittensGame-WearOS/blob/live-sync-realtime/PROJECT_HANDOFF.md
+
+## 0. Fast start for a new ChatGPT conversation
+
+Give the new assistant the permanent URL above and say:
+
+> Review `PROJECT_HANDOFF.md`, `AGENTS.md`, the latest GitHub commits on the relevant branch, and the files linked from the handoff. Continue the Kittens Game phone/watch project from its current state. Preserve working functionality, signing identity and saves; update the handoff after every change. Never invent an APK link or claim physical-device tests you have not run.
+
+**Do not start with the repository's default `main` branch**: it is older and is not the active phone line. Prefer the exact pinned upstream source revision, shipped APKs, and current branch heads over an earlier chat's unverified memory. Verify this document against new commits because it can become stale if someone circumvents the update rule.
+
+## 1. Repository topology / version map
+
+| Component | Current working branch / source | State as of 2026-11-20 |
+|---|---|---|
+| Phone app | `live-sync-realtime` | **Last delivered test APK: v1006125**, app versionName `1.6.1`, package `com.nuclearunicorn.kittensgame`. Iron Will science notification, queue monitor, duodecimal and all previous features. |
+| Watch Iron Will HUD + Live Sync + duodecimal | `kittens-hud-ironwill-live-sync` | **Wear app 1.1.5**; custom glyphs added; build workflow patches versionCode **17 → 18**. Watch APK from CI has a temporary signing key; may not update the installed watch app. |
+| Historical/default | `main` | Older split-out watch repository snapshot, **not** the authoritative current phone/watch build. |
+| Core game engine source | `nuclear-unicorn/kittensgame` commit `781e379f79f1e7512d168849cba21ed111502644` | Pinned upstream source for watch build and reference for phone game logic. |
+| Live Sync backend | `live-sync-realtime/live-sync` | Cloudflare Durable Object single-writer service. GitHub Plan A exists as older/fallback work. |
+| Rollback branch, before background queue | `checkpoint-phone-v1006122-before-background-queue` | GitHub source checkpoint; v1006122 baseline APK saved in ChatGPT Library. |
+| Rollback branch, before science feature | `checkpoint-phone-v1006123-before-science-tracker` | GitHub checkpoint for the state immediately before science work. |
+
+**Important:** Most customized **phone HTML/game assets are inside the built APK**, not maintained as a full Android source tree in this repository. The `phone/` directory contains integration sources, patch scripts and release notes; some earlier modifications (e.g. Refine All and glyph hooks) are documented rather than preserved as directly executable patch files. Reconstruct from a known signed APK plus tracked patches, or migrate toward a reproducible complete source build. Do not assume `phone/README.md`'s old baseline SHA is the latest release.
+
+## 2. User goals / immutable expectations
+
+- User plays **Kittens Game**, especially **Iron Will**, on a **rooted, de-Googled Fairphone 6** running **LineageOS with microG** (phone Android 16 in latest build/testing discussion), and a **OnePlus Watch 2**, Wear OS 5. The watch is **not** de-Googled.
+- Keep phone game baseline **1.6.1**, Wear game baseline **1.1.5** unless explicitly requested. Maintain game save compatibility and all working customization.
+- **Never force uninstall** to upgrade: it would endanger user settings/saves. Maintain **same signing key and package name**, and increment Android `versionCode` for in-place upgrades. For downgrade, provide higher-versionCode rollback APK with old behavior when feasible.
+- Real-time **phone/watch sync**: single canonical owner, mirror may display resources but **must not independently spend/purchase**, ownership transfer should not duplicate actions. Cloudflare Live Sync currently primary; GitHub Plan A/history exists.
+- **Dracula theme**, Vietnamese localization, GitHub save/transfer controls, permanent phone resource status-bar chip with a cat icon (purple normal, Dracula green at full), and watch complications.
+- **Duodecimal in-game display with custom Draft A modular cap/body glyphs** (PUA U+E000–U+E00B). Save data, numeric inputs, protocols, pairing codes, and calculations remain ordinary decimal machine values. In particular the **six-digit watch pairing code and its message must render decimal ASCII 0–9** (preserve leading zeros), not custom glyphs.
+- User values **verified working APK links** and dislikes broken or speculative downloads. Never cite a sandbox path without verifying it exists in the current tool session. Library copies are under **ChatGPT Library → Kittens Game**, but Library paths themselves are not public download URLs.
+- Ask only when genuinely needed. Do not claim a CI build proves the physical phone/watch behavior.
+
+## 3. Phone release progression / current delivered artifacts
+
+The current delivered **science** test release is:
+
+- **v1006125**: `Kittens-Phone-1.6.1-IronWill-Science-v1006125.apk`, SHA-256 `586a18b0f6696058a749333c8872beb1171e80624f278b69846a4bcf8363973d`. See [phone/IRONWILL-SCIENCE-TRACKING-v1006125.md](phone/IRONWILL-SCIENCE-TRACKING-v1006125.md). **Not confirmed by the user to have passed physical device testing yet.**
+- **v1006126 is NOT the next feature release**: `Kittens-Phone-ROLLBACK-PreScience-v1006126.apk` deliberately restores **v1006123 game behavior** with a higher Android versionCode so it can install over v1006125, SHA-256 `832391dc5a76ab76f2e4d682fb8c8216cbd47dc7f946e3436bae57d087e178b0`. If installed, ask/check which behavior is actually running.
+- **v1006123**: `Kittens-Phone-1.6.1-BackgroundQueue-v1006123.apk`, SHA-256 `8fac538bd8b870a0866b23f148d9d118c3c34aeb590299a6229878868ba0b4ea`. See [phone/BACKGROUND-QUEUE-v1006123.md](phone/BACKGROUND-QUEUE-v1006123.md).
+- **v1006124**: `Kittens-Phone-ROLLBACK-PreBackgroundQueue-v1006124.apk`, pre-background-queue behavior at higher versionCode; see same background queue document.
+- **v1006122**: `Kittens-Phone-1.6.1-Refine-All-v1006122.apk`, SHA-256 `d5a3f27eeada32aad312d159e2ef4beee7df5ecad03c66cf2c069aaf710e4319`. See [phone/REFINE-CATNIP-ALL-v1006122.md](phone/REFINE-CATNIP-ALL-v1006122.md).
+- **v1006121**: `Kittens-Phone-1.6.1-Duodecimal-PairCodeDecimal-v1006121.apk`. Six-digit Live Sync pairing code + status text excluded from global dozenal renderer. See `phone/patch-pairing-code-decimal.py`.
+- **v1006120**: `Kittens-Phone-1.6.1-Duodecimal-AllUI-v1006120.apk`. MutationObserver covers visible calendar/building/queue/log numbers. See [phone/DUODECIMAL-ALL-UI-v1006120.md](phone/DUODECIMAL-ALL-UI-v1006120.md).
+- **v1006119**: first Draft A glyph font and `game.getDisplayValue` formatting. See [phone/DUODECIMAL-DRAFT-A.md](phone/DUODECIMAL-DRAFT-A.md).
+- Previous phone features: cat-icon live notification, direct native WebView bridge, pairing and save handoff, Dracula, Vietnamese, Iron Will UI. Prior versions remain in Library.
+
+**Phone APK signing certificate SHA-256** (verify on every build): `cee878525f494d32a8652178f37697e1e34be015f23b14f67c7db77ecefb76d5`.
+
+**Signing-key caution:** The phone private PKCS12/keystore and password were available in the private per-session build environment, **not committed to GitHub**. Container paths from a previous chat are not guaranteed to exist in a future session. Do not regenerate a new signing key and claim an in-place upgrade. Recover/reuse authorized existing signing material privately; never publish it to GitHub or show credentials in chat.
+
+Library entries: `/Kittens Game/Kittens-Phone-1.6.1-IronWill-Science-v1006125.apk`, `/Kittens Game/Kittens-Phone-ROLLBACK-PreScience-v1006126.apk`, `/Kittens Game/Kittens-Phone-1.6.1-BackgroundQueue-v1006123.apk`, `/Kittens Game/Kittens-Phone-ROLLBACK-PreBackgroundQueue-v1006124.apk`, plus earlier versions. Verify via Library list before referencing.
+
+## 4. Phone: features and architecture
+
+### 4a. Native resource notification
+
+- `phone/resource-tracker-phone.js` samples current `game.resPool` selected resource and sends name/title/value/max/rate through `window.kittensTrackerBridge` (direct `@JavascriptInterface` bridge). It refreshes from live game values while active.
+- Native Java in `phone/resource-tracker-native/src/com/nuclearunicorn/kittensgame/`: `ResourceTrackerDirectBridge.java`, `ResourceTrackerService.java`, `ScienceProjection.java`, `ResourceTrackerPlugin.java`, `ResourceTrackerBootReceiver.java`.
+- Native foreground service ticks ~1 s, projects passive resources, presents Android 16 promoted ongoing status-bar chip if device supports it, **cat small icon** (`notification_cat` drawable), purple `#BD93F9` / green `#50FA7B` when full. Android/OEM may choose actual appearance.
+- Prior failure: Capacitor `Plugins` proxy methods missing even though class was present; the **direct WebView JS interface** resolves this. Prior failure: patching only `index-mobile.html` omitted scripts from actual launch `index.html`; **verify both HTML entry points** on all builds.
+- Native Java/DEX build GitHub Action: [build-phone-resource-tracker-native.yml](.github/workflows/build-phone-resource-tracker-native.yml). **The generated DEX is not a complete phone APK.**
+
+### 4b. Queued purchase while backgrounded (v1006123+)
+
+- `phone/background-queue-phone.js` records the first queued item's *all* resource prices, values, caps/rates + ownership. Native service checks projected affordability and signals `ResourceTrackerDirectBridge.requestBackgroundQueuePass()` ~at most once per 12 s.
+- Bridge calls `WebView.evaluateJavascript` on the existing Activity's UI thread; it does **not** launch the Activity or independently spend. `KittensBackgroundQueue.runIfDue` checks hidden state, ownership, server canonical phone owner when configured; executes `game.time.calculateRedshift()`, `game.time.queue.update()`, save, Live Sync commit, and status chip refresh.
+- **Limitations:** Android may freeze or destroy hidden WebView, preventing timely execution. Affordability projections may be stale with changing production, automation, seasons, caps. Fail closed when canonical owner cannot be confirmed; game catches up on reopening. **Not fully validated on user's hardware.**
+- New science projection also included in queue affordability calculation for items costing science.
+
+### 4c. Iron Will offline science (v1006125)
+
+- `phone/science-tracker-phone.js` computes estimated *offline* science rewards from rare astronomy + meteors, using source rules from pinned `js/calendar.js`.
+- Foreground astronomical events: random daily 0.0025 base probability + modifiers, manual Observe gets science; in Iron Will automatic timeout observation chance min 25% before bonuses. Celestial Mechanics gives **40 base science** per astronomy event in Iron Will instead of 25; with Mining + Celestial Mechanics meteors also give **15 base science**. Apply science ratio and relevant unlocks; Black Sky blocks rare astronomical events.
+- Offline `Calendar.fastForward(daysOffset)` uses **deterministic rounded expected event counts**, unlike randomly rolled foreground events. `phone/patch-offline-science-calendar.py` adds persisted `kittensAstroCredit`/`kittensMeteorCredit` to avoid losing fractional event progress when 2-second/day redshift is split into small intervals. This *intentionally modifies* vanilla per-call rounding, so preserve the ledger for continuity and test save/load.
+- Native `ScienceProjection.compute` updates the chip estimate while the WebView is asleep, with explicit `Estimated offline science` description. **Estimated is not confirmed saved science**; sync/real game is canonical. It is disabled when phone knows watch owns the save.
+- Monitor science events, cap behavior, purchased technologies/costs, meteors, save/reload and watch handoff on real device. A stale owner state while backgrounded remains a risk.
+
+### 4d. Refining and duodecimal UI
+
+- `Refine catnip` on Bonfire has added **All** action: spend floor(catnip / cost) batches, cost 100 or 50 with Advanced Refinement, wood ratio bonuses and one undo entry.
+- In-game numbers use **base 12 Draft A PUA glyphs**; display-only. The 12 custom digits are generated from `body=d%4` and `cap=d%3` design, from separate math-workout-duodecimal project. Native Android chip uses its own system-rendered decimal formatting (not the in-game PUA glyph renderer).
+- The global UI number converter must **exclude** six-digit Live Sync pairing codes/status, editable inputs, script/code, and identity/version/other special text as appropriate. Pairing codes stay exact decimal ASCII.
+- See the release docs for per-file patch details; `phone/patch-pairing-code-decimal.py`, `phone/patch-offline-science-calendar.py`.
+
+## 5. Watch app state
+
+- Active watch implementation branch: `kittens-hud-ironwill-live-sync` (NOT the phone branch). Watch is **Wear OS 5 / OnePlus Watch 2**, app versionName **1.1.5**, app ID `com.balthazar.kittenswear`.
+- Repo contains `.kittens-build/` source overlays, watch manifest and Java (`MainActivity.java`, `LocalGameServer.java`, complication classes, Live Sync service), bundled `wear.js`, `live-sync-wear.js`, `duodecimal-wear.js`, custom glyph-font installer, and workflow [kittens-hud-v2-build.yml](https://github.com/kd40000-dot/KittensGame-WearOS/blob/kittens-hud-ironwill-live-sync/.github/workflows/kittens-hud-v2-build.yml).
+- Workflow reconstructs source from pinned upstream commit + overlay parts; concatenates `sync/live-sync-client.js`, `wear.js`, `live-sync-wear.js`, `duodecimal-wear.js`; appends Dracula CSS; runs Gradle.
+- Wear engine **still declares GeckoView** (`org.mozilla.geckoview:geckoview:140.0.20250707120347`) in the checked watch branch's Gradle, with ABI `armeabi-v7a` for normal build. Do not assume a WebView migration was completed from prior ideas.
+- v1.1.5 duodecimal build from GitHub Action run **43270508492** was produced; APK saved as `/Kittens Game/Kittens-WearOS-1.1.5-Duodecimal-DraftA.apk` in Library. **Critical watch signing bug:** CI creates **new ephemeral keystore each run**, so CI APK may fail in-place installation. Never tell user to uninstall to try it without backup. Preserve/recover correct signing key first.
+- Watch uses **custom Draft A glyphs inside game**, but native watch-face complications and system-rendered numeric values remain outside that conversion. Complication consistency and ownership remain high-priority tests.
+- User strongly prefers immediate reliable 0–100% fullness arc complications, correct after *both phone and watch actions*, Iron Will UI that hides unavailable huts/pastures/mineral axe, reliable reset/start and transfer save.
+- Other watch branches `main`, `plan-a-github-sync` etc. have older/different source and builds; inspect branch carefully before changing.
+
+## 6. Sync ownership and failure-prevention
+
+- Live Sync documents: [live-sync/README.md](live-sync/README.md), [live-sync/src](live-sync/src), [sync/live-sync-client.js](sync/live-sync-client.js), [phone/live-sync-phone.js](phone/live-sync-phone.js).
+- Single-writer Cloudflare Durable Object: **one canonical owner**, mirrors may display live values but cannot spend; transfer ownership via flush/commit/import. Cloudflare endpoint is set by actual app configuration (do not blindly use a stale hard-coded URL).
+- Canonical ownership check in background queue must be performed **before** purchases, and fail closed if network/server unavailable. Do not let an asleep phone invent science or purchase while watch owns save.
+- Device pairing: six-digit decimal ASCII code, even when all in-game quantity text is base 12. Do not expose user save, sync tokens, private keys in source or handoff.
+- GitHub Plan A sync is older fallback; do not silently replace Live Sync with GitHub mailbox or local clipboard flow.
+
+## 7. Rebuild, signing, verification workflow
+
+**Phone** (only after recovering a verified base signed APK and existing signing identity):
+1. Confirm last installed phone version/behavior and backed-up save; use Library source APK if current one is missing. Verify SHA, package ID and signing cert.
+2. Decode base APK using apktool; update targeted `assets/public/...` and/or game scripts. Both `assets/public/index.html` and `index-mobile.html` must load all hooks in the correct order.
+3. For native changes, compile Java sources with [CI native build workflow](.github/workflows/build-phone-resource-tracker-native.yml); insert resulting DEX appropriately. Ensure `notification_cat` resource and native class bridge, permissions and app manifest survive.
+4. Increment Android versionCode **above every previously installed APK you intend to update** (note rollback builds already use v1006126). Keep `versionName 1.6.1` unless approved.
+5. apktool build → zipalign → apksigner with **same private existing phone key** → `apksigner verify --verbose --print-certs` → ZIP integrity and manifest/asset/script checks. Do not ship a CI DEX zip as an APK.
+6. Test science and event logic, empty/full queue, Live Sync phone vs watch ownership, pause/reopen, cat icon, status-bar values, six-digit decimal pairing, PUA glyphs, refine-all and undo. Separate tests you ran from tests that need the user's physical phone.
+7. Save verified APK + optional in-place rollback to ChatGPT Library and provide only **exact sandbox paths verified in current runtime**. Update this handoff, release note, and any relevant checkpoints **before declaring work done**.
+
+**Watch**:
+1. Work from `kittens-hud-ironwill-live-sync`; follow its workflow and note pinned game commit.
+2. Preserve 1.1.5 baseline/namespace; verify current signing identity rather than accepting CI's ephemeral key. Confirm actual ABI before optimization.
+3. Verify sync and complication updates, pairing/reset, and custom font separately from successful compilation.
+4. Update this canonical handoff and watch branch documentation whenever watch changes land.
+
+**Other:** `cd live-sync && npm test` for backend tests; CI workflows are under `.github/workflows/`. Never publish credentials or key files.
+
+## 8. Current known issues / work not yet proven
+
+1. **v1006125 science model**: not yet physically tested on Fairphone 6; evaluate whether projected science agrees with actual values on reopen across many small background wake-ups, including Celestial Mechanics/meteor bonuses, caps, and queued spends.
+2. **v1006123 queue executor**: hidden WebView may be frozen/killed; notification service cannot guarantee execution at affordability time. Avoid representing a projected value as an actual purchase.
+3. **Live Sync ownership**: test phone↔watch transitions during long background periods. Verify no double purchases or phantom science; server canonical save must win.
+4. **Watch signing**: temporary CI signing key prevents reliable upgrades; arrange persistent signing.
+5. **Watch complications**: verify correct immediate values/caps after actions on both devices; watch UI glyph converter does not cover native complications.
+6. **Phone project reproducibility**: consolidate patch-only APK modifications into a complete reproducible source/build pipeline to prevent losing earlier changes.
+7. **Status-bar behavior**: some Android system behavior (promotion, chip tint, background scheduling) requires physical testing; honor reported device behavior rather than assuming static checks prove it.
+
+**No user confirmation recorded yet** that the v1006125 background science tracking works correctly on the real phone, or that the duodecimal watch test APK can update the current watch installation.
+
+## 9. Mandatory handoff upkeep after every future change
+
+Each significant change (phone APK, watch APK, Live Sync server, complication, UI, tooling, signing strategy, rollback) must update this file **in the same task**:
+- Change **Last manually reconciled** date, latest relevant branch/commit, versionCode, APK filename + actual SHA/cert, and whether released or only built.
+- Document **exact files changed**, behavior and dependency changes, testing (unit/CI/on-device), remaining unknowns/regressions, any new checkpoint and rollback path.
+- Rewrite stale “current” claims; preserve essential previous design decisions without expanding this into an unsearchable full chat transcript.
+- Update matching release detail file(s). Add the handoff update in the same code-change commit or PR where practical. CI detects whether a code change omitted this file; it does **not** verify accuracy, automatically author new context, or block a direct push unless repository rules enforce required checks.
+- If the relevant change was made only to a distributed APK or outside this GitHub repository, manually commit the change description here too. Otherwise the next chat **will not** have a complete handoff.
+
+## 10. High-value source index
+
+- Phone: [phone/README.md](phone/README.md) (historical), [phone/RESOURCE-STATUS-CHIP.md](phone/RESOURCE-STATUS-CHIP.md), [phone/BACKGROUND-QUEUE-v1006123.md](phone/BACKGROUND-QUEUE-v1006123.md), [phone/IRONWILL-SCIENCE-TRACKING-v1006125.md](phone/IRONWILL-SCIENCE-TRACKING-v1006125.md), [phone/REFINE-CATNIP-ALL-v1006122.md](phone/REFINE-CATNIP-ALL-v1006122.md), [phone/DUODECIMAL-ALL-UI-v1006120.md](phone/DUODECIMAL-ALL-UI-v1006120.md).
+- Native source: [phone/resource-tracker-native/src](phone/resource-tracker-native/src).
+- JS integration: [phone/resource-tracker-phone.js](phone/resource-tracker-phone.js), [phone/science-tracker-phone.js](phone/science-tracker-phone.js), [phone/background-queue-phone.js](phone/background-queue-phone.js), [phone/live-sync-phone.js](phone/live-sync-phone.js).
+- Server: [live-sync](live-sync), [sync](sync).
+- Watch branch: https://github.com/kd40000-dot/KittensGame-WearOS/tree/kittens-hud-ironwill-live-sync
+- Upstream pinned source: https://github.com/nuclear-unicorn/kittensgame/tree/781e379f79f1e7512d168849cba21ed111502644

@@ -16,7 +16,7 @@ Give the new assistant the permanent URL above and say:
 
 | Component | Current working branch / source | State as of 2026-11-20 |
 |---|---|---|
-| Phone app | `live-sync-realtime` | **Last delivered test APK: v1006125**, app versionName `1.6.1`, package `com.nuclearunicorn.kittensgame`. Iron Will science notification, queue monitor, duodecimal and all previous features. |
+| Phone app | `live-sync-realtime` | **Last signed delivered APK: v1006125** (v1006126 is a rollback). Probabilistic event-aware resource ETA **implemented in repo source but not yet shipped in an APK** because the original private signing key is unavailable in this tool session. See [phone/PROBABILISTIC-RESOURCE-ETA-2026-11-20.md](phone/PROBABILISTIC-RESOURCE-ETA-2026-11-20.md). |
 | Watch Iron Will HUD + Live Sync + duodecimal | `kittens-hud-ironwill-live-sync` | **Wear app 1.1.5**; custom glyphs added; build workflow patches versionCode **17 → 18**. Watch APK from CI has a temporary signing key; may not update the installed watch app. |
 | Historical/default | `main` | Older split-out watch repository snapshot, **not** the authoritative current phone/watch build. |
 | Core game engine source | `nuclear-unicorn/kittensgame` commit `781e379f79f1e7512d168849cba21ed111502644` | Pinned upstream source for watch build and reference for phone game logic. |
@@ -38,6 +38,8 @@ Give the new assistant the permanent URL above and say:
 - Ask only when genuinely needed. Do not claim a CI build proves the physical phone/watch behavior.
 
 ## 3. Phone release progression / current delivered artifacts
+
+The **latest source-only phone change** (2026-11-20) is **probabilistic event-aware "to cap"/"to zero" ETA**, tracked as [phone/PROBABILISTIC-RESOURCE-ETA-2026-11-20.md](phone/PROBABILISTIC-RESOURCE-ETA-2026-11-20.md). The implementation is committed and CI-tested but **no APK signed with the required existing certificate has been produced**: original phone private signing key is not present in the current container/repository. The correct new versionCode must exceed **1006126**. Do not call the source-only patch installed, or send it as a signed APK. Source checkpoint `checkpoint-phone-v1006125-before-event-eta`; portable source bundle `Kittens-Phone-Probabilistic-Event-ETA-Source-Patch.zip` SHA256 `feb6a498f892762708dbcadfa0953c6c61e03c52dbf7ba28ecac814f9b32148e`. Keep the signed v1006125 until the original signing key becomes available for in-place upgrade.
 
 The current delivered **science** test release is:
 
@@ -81,6 +83,16 @@ Library entries: `/Kittens Game/Kittens-Phone-1.6.1-IronWill-Science-v1006125.ap
 - Offline `Calendar.fastForward(daysOffset)` uses **deterministic rounded expected event counts**, unlike randomly rolled foreground events. `phone/patch-offline-science-calendar.py` adds persisted `kittensAstroCredit`/`kittensMeteorCredit` to avoid losing fractional event progress when 2-second/day redshift is split into small intervals. This *intentionally modifies* vanilla per-call rounding, so preserve the ledger for continuity and test save/load.
 - Native `ScienceProjection.compute` updates the chip estimate while the WebView is asleep, with explicit `Estimated offline science` description. **Estimated is not confirmed saved science**; sync/real game is canonical. It is disabled when phone knows watch owns the save.
 - Monitor science events, cap behavior, purchased technologies/costs, meteors, save/reload and watch handoff on real device. A stale owner state while backgrounded remains a risk.
+
+### 4e. Probabilistic "to cap" and "to zero" time (source implemented 2026-11-20; unsigned/not installed)
+
+- `phone/resource-event-eta.js` wraps the **existing native game.getDetailedResMap()** resource tooltip used in the phone's expanded resource rows; uses original localized `res.toCap`/`res.toZero` labels and `game.toDisplaySeconds()` formatting, with `~` for uncertain event times. Continuous-only resources are left unchanged. **Do not edit native notification ETA instead**; the requested feature is the in-game resource details panel.
+- Calculates ETA from current continuous production/consumption **plus** all supported active discrete calendar event sources: astronomy science/star charts (auto-observed only), meteor minerals/iron/science (Mining, Prospecting, Celestial Mechanics, academy bonus), unicorn births/rifts, alicorn arrivals, ivory meteors, Iron Will zebra arrivals. Includes researched upgrades, effects, Iron Will modifiers, Black Sky and foreground/offline event reward differences.
+- Computes first-passage expected waiting times for single-event sources and a deterministic-seeded Monte Carlo estimate with 384 trials for combined sources, falling back to average drift on very long horizons. Avoids erroneously treating one large event award as a continuous fractional accumulation. Manual Observe clicks are not predicted. Estimates may differ from deterministic offline fast-forward, especially in short intervals; existing offline science/event ledger remains unchanged.
+- `phone/patch-resource-event-eta.py` installs the script once in **both** `assets/public/index.html` and `index-mobile.html` after the dozenal formatter; patch verified idempotent against actual v1006125 HTML assets.
+- `phone/test-resource-event-eta.cjs` tests scientific/meteor/negative/mixed/time/loc/conditional scenarios. Tests and syntax passed in GitHub Action **44694049001**; `.github/workflows/export-plan-a-phone-assets.yml` also bundles implementation and installer.
+- Important limitation: **source-only, not yet an updated, signed phone APK**. The current container has signed v1006125 but no private signing keystore. Re-signing with a different key would block in-place upgrades and risk user saves. Need to securely recover existing private signing material, repackage and sign with certificate SHA256 `cee878525f494d32a8652178f37697e1e34be015f23b14f67c7db77ecefb76d5`, versionCode `>1006126`, verify, then physical test. Do not claim signed APK exists.
+- Code+details: [phone/PROBABILISTIC-RESOURCE-ETA-2026-11-20.md](phone/PROBABILISTIC-RESOURCE-ETA-2026-11-20.md). Rollback source branch: `checkpoint-phone-v1006125-before-event-eta`.
 
 ### 4d. Refining and duodecimal UI
 
@@ -129,6 +141,8 @@ Library entries: `/Kittens Game/Kittens-Phone-1.6.1-IronWill-Science-v1006125.ap
 
 ## 8. Current known issues / work not yet proven
 
+0. **New native-style probabilistic ETA** is only a tested source patch until original phone signing material can be recovered. No v1006127 APK has been produced or physically tested. Some scripted/rare event families such as temporal paradox void are not modeled rather than fabricated.
+
 1. **v1006125 science model**: not yet physically tested on Fairphone 6; evaluate whether projected science agrees with actual values on reopen across many small background wake-ups, including Celestial Mechanics/meteor bonuses, caps, and queued spends.
 2. **v1006123 queue executor**: hidden WebView may be frozen/killed; notification service cannot guarantee execution at affordability time. Avoid representing a projected value as an actual purchase.
 3. **Live Sync ownership**: test phone↔watch transitions during long background periods. Verify no double purchases or phantom science; server canonical save must win.
@@ -150,9 +164,9 @@ Each significant change (phone APK, watch APK, Live Sync server, complication, U
 
 ## 10. High-value source index
 
-- Phone: [phone/README.md](phone/README.md) (historical), [phone/RESOURCE-STATUS-CHIP.md](phone/RESOURCE-STATUS-CHIP.md), [phone/BACKGROUND-QUEUE-v1006123.md](phone/BACKGROUND-QUEUE-v1006123.md), [phone/IRONWILL-SCIENCE-TRACKING-v1006125.md](phone/IRONWILL-SCIENCE-TRACKING-v1006125.md), [phone/REFINE-CATNIP-ALL-v1006122.md](phone/REFINE-CATNIP-ALL-v1006122.md), [phone/DUODECIMAL-ALL-UI-v1006120.md](phone/DUODECIMAL-ALL-UI-v1006120.md).
+- Phone: [phone/PROBABILISTIC-RESOURCE-ETA-2026-11-20.md](phone/PROBABILISTIC-RESOURCE-ETA-2026-11-20.md), [phone/README.md](phone/README.md) (historical), [phone/RESOURCE-STATUS-CHIP.md](phone/RESOURCE-STATUS-CHIP.md), [phone/BACKGROUND-QUEUE-v1006123.md](phone/BACKGROUND-QUEUE-v1006123.md), [phone/IRONWILL-SCIENCE-TRACKING-v1006125.md](phone/IRONWILL-SCIENCE-TRACKING-v1006125.md), [phone/REFINE-CATNIP-ALL-v1006122.md](phone/REFINE-CATNIP-ALL-v1006122.md), [phone/DUODECIMAL-ALL-UI-v1006120.md](phone/DUODECIMAL-ALL-UI-v1006120.md).
 - Native source: [phone/resource-tracker-native/src](phone/resource-tracker-native/src).
-- JS integration: [phone/resource-tracker-phone.js](phone/resource-tracker-phone.js), [phone/science-tracker-phone.js](phone/science-tracker-phone.js), [phone/background-queue-phone.js](phone/background-queue-phone.js), [phone/live-sync-phone.js](phone/live-sync-phone.js).
+- JS integration: [phone/resource-event-eta.js](phone/resource-event-eta.js), [phone/patch-resource-event-eta.py](phone/patch-resource-event-eta.py), [phone/test-resource-event-eta.cjs](phone/test-resource-event-eta.cjs), [phone/resource-tracker-phone.js](phone/resource-tracker-phone.js), [phone/science-tracker-phone.js](phone/science-tracker-phone.js), [phone/background-queue-phone.js](phone/background-queue-phone.js), [phone/live-sync-phone.js](phone/live-sync-phone.js).
 - Server: [live-sync](live-sync), [sync](sync).
 - Watch branch: https://github.com/kd40000-dot/KittensGame-WearOS/tree/kittens-hud-ironwill-live-sync
 - Upstream pinned source: https://github.com/nuclear-unicorn/kittensgame/tree/781e379f79f1e7512d168849cba21ed111502644

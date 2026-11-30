@@ -4,7 +4,7 @@
 
 **Signed APK:** `Kittens-Phone-1.6.1-Numeral-Settings-v1006129.apk`
 - Android package `com.nuclearunicorn.kittensgame`, `versionName 1.6.1`, `versionCode 1006129`.
-- SHA-256: `a67ee2685bcf555a95a3ac9882d20e87629f6a6a13e62d2f12a977c234ae51e5`.
+- SHA-256: `a7936e780044245088949d911e8b077320532f0be53647e65d983c6355a8f27a`.
 - Same original private-key signing identity as v1006127; signer certificate SHA-256 `cee878525f494d32a8652178f37697e1e34be015f23b14f67c7db77ecefb76d5`. Android APK Signature Scheme v2 and v3 verify successfully. ZIP integrity and zipalign verified.
 - Saved in ChatGPT Library under `/Kittens Game/Kittens-Phone-1.6.1-Numeral-Settings-v1006129.apk`. Direct-in-place update; no uninstall or data reset.
 
@@ -21,7 +21,7 @@
 - Six-digit Watch Live Sync pairing code and pairing status remain **decimal Arabic 0–9**, with the established `data-dozenal-skip` exclusion. Numeral Options labels use the same skip marker to avoid changing example digits.
 - Android OS notification chip remains system-rendered decimal; this change affects the **in-game phone UI**. Watch UI/complications are not changed.
 - Custom Draft A font stylesheet is installed/removed as the style changes. Native game's original decimal formatter functions are retained and used in base 10. Base-12 conversion retains the original game's custom dozenal formatting and suffix tiers. No game arithmetic is changed.
-- `MutationObserver` now tracks original text with a `WeakMap` so switching any combination restores and re-renders text nodes; new React DOM edits still become the authoritative source. A previous double-interpretation risk in base-10 custom glyphs was fixed: game methods emit ordinary decimal, while DOM glyph styling converts them **once**. The additional SI-suffix rule covers native `24K`, `3.2M`, etc. as well as plain numeric text.
+- `MutationObserver` now tracks original text with a `WeakMap` so switching any combination restores and re-renders text nodes; the observer distinguishes its own pending writes from external React changes, even when the replacement text matches the previous rendered value, so new React DOM edits remain authoritative. A previous double-interpretation risk in base-10 custom glyphs was fixed: game methods emit ordinary decimal, while DOM glyph styling converts them **once**. The additional SI-suffix rule covers native `24K`, `3.2M`, etc. as well as plain numeric text.
 
 ## Source / build
 
@@ -36,7 +36,7 @@
 ## Checks and unknowns
 
 - Local JavaScript syntax for numeral renderer and Options JSX passed.
-- 10 unit tests of four display modes, numeric formatting, persistence, pairing exclusions, source restoration, font switch, native call behavior passed.
+- 11 unit tests of four display modes, numeric formatting, persistence, pairing exclusions, source restoration, font switch, native call behavior passed.
 - Options component test passed, and Python installer proved idempotent against decoded v1006127 and produced the exact expected Options UI.
 - APK ZIP integrity, aligned entries, v2/v3 certificate and unchanged DEX/game assets verified.
 - **No physical-device UI test yet on Fairphone 6.** Observe selector navigation, re-rendering cached labels after base changes, decimal SI suffixes, UI labels and pairing code. If the state appears stale for one tick, force a UI refresh or reopen Options, but do not change save data.

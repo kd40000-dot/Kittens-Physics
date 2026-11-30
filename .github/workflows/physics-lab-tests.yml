@@ -1,0 +1,40 @@
+name: Physics Kittens Lab tests
+
+on:
+  push:
+    branches:
+      - experiment/physics-idle-phone
+    paths:
+      - 'phone/physics-experiment/**'
+      - '.github/workflows/physics-lab-tests.yml'
+      - 'PROJECT_HANDOFF.md'
+  pull_request:
+    branches:
+      - experiment/physics-idle-phone
+
+permissions:
+  contents: read
+
+jobs:
+  physics-lab:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: JavaScript syntax
+        run: |
+          node --check phone/physics-experiment/physics-lab.js
+          node --check phone/physics-experiment/no-live-sync.js
+      - name: Physics and engineering tests
+        run: node phone/physics-experiment/test-physics-lab.cjs
+      - name: Side-by-side Android identity and sync isolation
+        run: python3 phone/physics-experiment/test-package-isolation.py
+      - name: Python syntax
+        run: |
+          python3 -m py_compile phone/physics-experiment/patch.py
+          python3 -m py_compile phone/physics-experiment/build.py
+
+# The customized signed baseline APK and original private signing key are
+# intentionally NOT stored in this public repository, so CI does not ship APKs.

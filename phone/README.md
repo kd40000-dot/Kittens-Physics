@@ -1,6 +1,6 @@
 # Phone build baseline
 
-The phone-side companion is the native Android Kittens Game 1.6.1 APK customized with:
+> **CURRENT RELEASE (2026-11-30):** Signed phone APK **v1006129**, providing independent decimal/duodecimal and standard/custom Draft A numeral controls. In-place rollback is **v1006130**. See [numeral release notes](NUMERAL-DISPLAY-SETTINGS-v1006129.md) and the [canonical handoff](../PROJECT_HANDOFF.md). Older baseline hashes and Plan A notes below are historical, **not** the current APK.\n\nThe phone-side companion is the native Android Kittens Game 1.6.1 APK customized with:
 
 - Dracula theme
 - Vietnamese language

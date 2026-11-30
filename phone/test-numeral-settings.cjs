@@ -31,6 +31,14 @@ test('new DOM content and external React changes are rendered once',()=>{
  node.nodeValue='600 wood';d.renderTextNode(node);assert.notEqual(node.nodeValue,old);
  d.setPreferences({base:'10',style:'standard'});d.renderTextNode(node);assert.equal(node.nodeValue,'600 wood');
 });
+test('externally updated React value is detected even if it equals the last display',()=>{
+ d.setPreferences({base:'12',style:'standard'});
+ const node=text('12');d.renderTextNode(node);assert.equal(node.nodeValue,'10');
+ // The next raw value from React is decimal ten, which happens to match the
+ // previously displayed duodecimal text. It must display "A", not "10".
+ node.nodeValue='10';d.renderTextNode(node,true);
+ assert.equal(node.nodeValue,'A');
+});
 test('pairing code and numeral option labels are not converted',()=>{
  const p=text('001234',true);d.setPreferences({base:'12',style:'custom'});d.renderTextNode(p);assert.equal(p.nodeValue,'001234');
  const o=text('Decimal (base 10)',true);d.renderTextNode(o);assert.equal(o.nodeValue,'Decimal (base 10)');

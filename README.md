@@ -1,3 +1,11 @@
+# Physics Kittens Lab — experimental PHONE fork
+
+> **Phone-only experiment.** This branch builds a separate Android application, `com.balthazar.physicskittenslab`, so the normal Kittens Game app and its saves remain untouched. No watch changes. The current signed clone is **v1007001**, with a physics problem-gated idle prototype. Start with [the physics lab's README](phone/physics-experiment/README.md) and [the project handoff](PROJECT_HANDOFF.md).
+
+**[Open the Physics Lab implementation](phone/physics-experiment/)** · [Test workflow](.github/workflows/physics-lab-tests.yml)
+
+---
+
 # Kittens Game for Wear OS
 
 > **Ongoing phone + watch project:** Start with [PROJECT_HANDOFF.md](PROJECT_HANDOFF.md) and [AGENTS.md](AGENTS.md). The handoff records current APK versions, checkpoint branches, signing, build steps, sync rules, tests and outstanding issues. Read it **before editing code**; update it after every change.

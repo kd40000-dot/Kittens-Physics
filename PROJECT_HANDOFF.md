@@ -1,6 +1,6 @@
 # Kittens Game — continuing project handoff
 
-> **READ THIS FIRST in every new chat/session.** Last manually reconciled: **2026-11-20**. This is the **authoritative, maintained project handoff**. It is not a generated changelog and cannot update itself from a chat that is no longer running. Every future change to either app should update this file **in the same work session**. See [AGENTS.md](AGENTS.md) and the handoff CI check.
+> **READ THIS FIRST in every new chat/session.** Last manually reconciled: **2026-11-30**. This is the **authoritative, maintained project handoff**. It is not a generated changelog and cannot update itself from a chat that is no longer running. Every future change to either app should update this file **in the same work session**. See [AGENTS.md](AGENTS.md) and the handoff CI check.
 
 **Permanent URL:** https://github.com/kd40000-dot/KittensGame-WearOS/blob/live-sync-realtime/PROJECT_HANDOFF.md
 
@@ -16,7 +16,7 @@ Give the new assistant the permanent URL above and say:
 
 | Component | Current working branch / source | State as of 2026-11-20 |
 |---|---|---|
-| Phone app | `live-sync-realtime` | **Latest signed APK: v1006127**, versionName `1.6.1`, package `com.nuclearunicorn.kittensgame`: probabilistic “to cap” / “to zero” resource ETA plus all previous v1006125 science, background queue, duodecimal, Dracula, Vietnamese and Live Sync. **v1006128 is an in-place rollback**, not a new feature. Physical phone testing pending. |
+| Phone app | `live-sync-realtime` | **Latest signed feature APK: v1006129** (app 1.6.1). Independent decimal/duodecimal and Arabic/custom-glyph settings, plus prior resource ETA, Iron Will science, Live Sync and background queue. **v1006130 is an in-place rollback** to v1006127 behavior. Physical testing pending. |
 | Watch Iron Will HUD + Live Sync + duodecimal | `kittens-hud-ironwill-live-sync` | **Wear app 1.1.5**; custom glyphs added; build workflow patches versionCode **17 → 18**. Watch APK from CI has a temporary signing key; may not update the installed watch app. |
 | Historical/default | `main` | Older split-out watch repository snapshot, **not** the authoritative current phone/watch build. |
 | Core game engine source | `nuclear-unicorn/kittensgame` commit `781e379f79f1e7512d168849cba21ed111502644` | Pinned upstream source for watch build and reference for phone game logic. |
@@ -39,6 +39,11 @@ Give the new assistant the permanent URL above and say:
 
 ## 3. Phone release progression / current delivered artifacts
 
+**Latest signed phone release (2026-11-30): v1006129**: `Kittens-Phone-1.6.1-Numeral-Settings-v1006129.apk`, SHA-256 `a67ee2685bcf555a95a3ac9882d20e87629f6a6a13e62d2f12a977c234ae51e5`. Independent number base (decimal 10 / duodecimal 12) and glyph style (standard Arabic 0–9, A/B for base-12 ten/eleven / custom Draft A PUA). Defaults remain duodecimal + custom; persisted locally only. Verified in-place signature SHA-256 `cee878525f494d32a8652178f37697e1e34be015f23b14f67c7db77ecefb76d5`, v2/v3 ZIP/alignment; app package and game versionName unchanged. Only numeral formatter, mobile Options UI, and manifest versionCode changed; existing DEX, game engine, Iron Will science, ETA, Live Sync and other assets identical. Backed up in ChatGPT Library → Kittens Game.
+
+**Latest in-place rollback v1006130:** `Kittens-Phone-ROLLBACK-PreNumeralSettings-v1006130.apk` SHA-256 `1b3696f6a0e7eb62283c6bc6a5ad50d78e1572f3f4936ddf73969db325ca6555`, identical game files to original v1006127, only Android versionCode 1006130 and signature changed; original private key, v2/v3 verified. Also in Library. Next feature APK should use versionCode **1006131+** for in-place updates even if rollback installed.
+
+**Source checkpoint**: `checkpoint-phone-v1006127-before-numeral-preferences`. Full design and tests: [phone/NUMERAL-DISPLAY-SETTINGS-v1006129.md](phone/NUMERAL-DISPLAY-SETTINGS-v1006129.md). **Physical phone UI not yet tested**.
 **Latest signed phone release (2026-11-20):** **v1006127** probabilistic resource ETA, `Kittens-Phone-1.6.1-Probabilistic-Resource-ETA-v1006127.apk`, SHA-256 `6ac1f716033e752b3a81db007c69ae219d63b4fcb1e1adfc458d3cfbea698814`; downloaded/generated and ZIP/alignment/APK v2-v3 certificate verified with the **original** private phone signing key. **Direct in-place update** on current custom package should be possible, no uninstall. Backed up under `/Kittens Game/` in ChatGPT Library. The original v1006125 core game scripts and all three DEX classes were preserved byte-for-byte; only event-ETA JS, two HTML script references and manifest versionCode changed. GitHub [release notes](phone/PROBABILISTIC-RESOURCE-ETA-2026-11-20.md).
 
 **Matching rollback:** `Kittens-Phone-ROLLBACK-PreEventETA-v1006128.apk`, SHA-256 `eadef66016996edb40f5defe7c91e267714269c189d8798bb6af27121e67756c`, the exact pre-feature **v1006125 code and game assets** repackaged under **versionCode 1006128** for an in-place rollback from v1006127. Signed with the same key, tested ZIP/signature, saved in Library. **VersionCode 1006128 is NOT the newest feature version**; future app builds must use **1006129 or higher** if installing over this rollback.
@@ -61,7 +66,7 @@ Source checkpoint: `checkpoint-phone-v1006125-before-event-eta`. The previously 
 
 **Signing-key caution:** Original private phone PKCS12 signing material was recovered from an authorized **private** build kit for the v1006127 and v1006128 builds, but it is **not committed to GitHub**. Container paths/credentials from this chat may not be present next time. Do not regenerate a signing key and claim in-place upgrade; recover the existing private key, verify cert SHA-256, and do not publish credentials.
 
-Library entries: `/Kittens Game/Kittens-Phone-1.6.1-Probabilistic-Resource-ETA-v1006127.apk`, `/Kittens Game/Kittens-Phone-ROLLBACK-PreEventETA-v1006128.apk`, `/Kittens Game/Kittens-Phone-1.6.1-IronWill-Science-v1006125.apk`, `/Kittens Game/Kittens-Phone-ROLLBACK-PreScience-v1006126.apk`, `/Kittens Game/Kittens-Phone-1.6.1-BackgroundQueue-v1006123.apk`, `/Kittens Game/Kittens-Phone-ROLLBACK-PreBackgroundQueue-v1006124.apk`, plus earlier versions. Verify via Library list before referencing.
+Library entries: `/Kittens Game/Kittens-Phone-1.6.1-Numeral-Settings-v1006129.apk`, `/Kittens Game/Kittens-Phone-ROLLBACK-PreNumeralSettings-v1006130.apk`, `/Kittens Game/Kittens-Phone-1.6.1-Probabilistic-Resource-ETA-v1006127.apk`, `/Kittens Game/Kittens-Phone-ROLLBACK-PreEventETA-v1006128.apk`, `/Kittens Game/Kittens-Phone-1.6.1-IronWill-Science-v1006125.apk`, `/Kittens Game/Kittens-Phone-ROLLBACK-PreScience-v1006126.apk`, `/Kittens Game/Kittens-Phone-1.6.1-BackgroundQueue-v1006123.apk`, `/Kittens Game/Kittens-Phone-ROLLBACK-PreBackgroundQueue-v1006124.apk`, plus earlier versions. Verify via Library list before referencing.
 
 ## 4. Phone: features and architecture
 
@@ -105,6 +110,14 @@ Library entries: `/Kittens Game/Kittens-Phone-1.6.1-Probabilistic-Resource-ETA-v
 - The global UI number converter must **exclude** six-digit Live Sync pairing codes/status, editable inputs, script/code, and identity/version/other special text as appropriate. Pairing codes stay exact decimal ASCII.
 - See the release docs for per-file patch details; `phone/patch-pairing-code-decimal.py`, `phone/patch-offline-science-calendar.py`.
 
+### 4f. Independent phone numeral display settings (signed v1006129; not physically tested)
+
+- Options → Interface has **Number base** (decimal / duodecimal) and **Numeral style** (Arabic 0–9 with A/B for base12 digits ten/eleven / Draft A custom glyphs). They are independent, default to the original 12 + custom, and persist in per-device localStorage. They do not alter resources, mathematics, save objects or sync protocols.
+- Reproducible source `phone/duodecimal-phone.js` (previously APK-only) wraps the native game formatting: base 10 uses original decimal functions, base 12 retains its original modulo 12 formatting; reversible WeakMap DOM text cache enables switching. Decimal + custom glyphs are converted only in DOM, avoiding double-conversion; native SI suffixes (`24K`) are supported.
+- `phone/patch-numeral-preferences.py` installs the renderer and inserts a single `WNumeralDisplayOpt` into `assets/public/mobile/jsx/popups/options.jsx.js`, with an idempotent build test. `phone/test-numeral-settings.cjs` (10 passing tests) and `phone/test-options-ui.cjs` validate all combinations, text restoration, styling, storage, pairing exclusions and control state; phone asset CI runs the tests.
+- Six-digit watch pairing codes and numeral-setting examples are excluded with `data-dozenal-skip`; **Android OS notification chip and Wear OS numeric complications remain unchanged/system decimal**. UI tests still needed on actual phone.
+- All native DEX and other preexisting game scripts are byte-for-byte unchanged from v1006127. Same private signing cert verified, v1006129 update and v1006130 in-place rollback stored in Library. Source branch checkpoint `checkpoint-phone-v1006127-before-numeral-preferences`; [release notes](phone/NUMERAL-DISPLAY-SETTINGS-v1006129.md).
+
 ## 5. Watch app state
 
 - Active watch implementation branch: `kittens-hud-ironwill-live-sync` (NOT the phone branch). Watch is **Wear OS 5 / OnePlus Watch 2**, app versionName **1.1.5**, app ID `com.balthazar.kittenswear`.
@@ -130,7 +143,7 @@ Library entries: `/Kittens Game/Kittens-Phone-1.6.1-Probabilistic-Resource-ETA-v
 1. Confirm last installed phone version/behavior and backed-up save; use Library source APK if current one is missing. Verify SHA, package ID and signing cert.
 2. Decode base APK using apktool; update targeted `assets/public/...` and/or game scripts. Both `assets/public/index.html` and `index-mobile.html` must load all hooks in the correct order.
 3. For native changes, compile Java sources with [CI native build workflow](.github/workflows/build-phone-resource-tracker-native.yml); insert resulting DEX appropriately. Ensure `notification_cat` resource and native class bridge, permissions and app manifest survive.
-4. Increment Android versionCode **above every previously installed APK you intend to update** (rollbacks already use v1006128; **next code 1006129+** if the user might have installed that rollback). Keep `versionName 1.6.1` unless approved.
+4. Increment Android versionCode **above every previously installed APK you intend to update** (rollbacks already use v1006130; **next code 1006131+** if the user might have installed that rollback). Keep `versionName 1.6.1` unless approved.
 5. apktool build → zipalign → apksigner with **same private existing phone key** → `apksigner verify --verbose --print-certs` → ZIP integrity and manifest/asset/script checks. Do not ship a CI DEX zip as an APK.
 6. Test science and event logic, empty/full queue, Live Sync phone vs watch ownership, pause/reopen, cat icon, status-bar values, six-digit decimal pairing, PUA glyphs, refine-all and undo. Separate tests you ran from tests that need the user's physical phone.
 7. Save verified APK + optional in-place rollback to ChatGPT Library and provide only **exact sandbox paths verified in current runtime**. Update this handoff, release note, and any relevant checkpoints **before declaring work done**.
@@ -145,6 +158,8 @@ Library entries: `/Kittens Game/Kittens-Phone-1.6.1-Probabilistic-Resource-ETA-v
 
 ## 8. Current known issues / work not yet proven
 
+- **v1006129 numeral controls** have passed static and CI tests but not on-device Fairphone testing. Verify four options, restoring old text, native SI abbreviations, custom font, and the untouched decimal pairing code. If needed, install the **v1006130 rollback** without uninstalling.
+
 0. **v1006127 probabilistic ETA APK** is now signed and installable, but **not yet physically tested on Fairphone 6**. Confirm “~” timing appears alongside the native “to cap”/“to zero” labels, mixed continuous/event timing and localized base-12 text display. Some event families such as temporal paradox void remain outside the model. If broken, in-place rollback **v1006128** restores exact v1006125 assets and native classes.
 
 1. **v1006125 science model**: not yet physically tested on Fairphone 6; evaluate whether projected science agrees with actual values on reopen across many small background wake-ups, including Celestial Mechanics/meteor bonuses, caps, and queued spends.
@@ -155,7 +170,7 @@ Library entries: `/Kittens Game/Kittens-Phone-1.6.1-Probabilistic-Resource-ETA-v
 6. **Phone project reproducibility**: consolidate patch-only APK modifications into a complete reproducible source/build pipeline to prevent losing earlier changes.
 7. **Status-bar behavior**: some Android system behavior (promotion, chip tint, background scheduling) requires physical testing; honor reported device behavior rather than assuming static checks prove it.
 
-**No user confirmation recorded yet** that the v1006127 probabilistic ETAs or v1006125 background science tracking work correctly on the real phone, or that the duodecimal watch APK can update the existing watch installation.
+**No user confirmation recorded yet** that v1006129 numeral UI, v1006127 event ETA or v1006125 offline science works correctly on the real phone, or that the duodecimal watch build upgrades in place.
 
 ## 9. Mandatory handoff upkeep after every future change
 
@@ -168,9 +183,9 @@ Each significant change (phone APK, watch APK, Live Sync server, complication, U
 
 ## 10. High-value source index
 
-- Phone: [phone/PROBABILISTIC-RESOURCE-ETA-2026-11-20.md](phone/PROBABILISTIC-RESOURCE-ETA-2026-11-20.md), [phone/README.md](phone/README.md) (historical), [phone/RESOURCE-STATUS-CHIP.md](phone/RESOURCE-STATUS-CHIP.md), [phone/BACKGROUND-QUEUE-v1006123.md](phone/BACKGROUND-QUEUE-v1006123.md), [phone/IRONWILL-SCIENCE-TRACKING-v1006125.md](phone/IRONWILL-SCIENCE-TRACKING-v1006125.md), [phone/REFINE-CATNIP-ALL-v1006122.md](phone/REFINE-CATNIP-ALL-v1006122.md), [phone/DUODECIMAL-ALL-UI-v1006120.md](phone/DUODECIMAL-ALL-UI-v1006120.md).
+- Phone: [phone/NUMERAL-DISPLAY-SETTINGS-v1006129.md](phone/NUMERAL-DISPLAY-SETTINGS-v1006129.md), [phone/PROBABILISTIC-RESOURCE-ETA-2026-11-20.md](phone/PROBABILISTIC-RESOURCE-ETA-2026-11-20.md), [phone/README.md](phone/README.md) (historical), [phone/RESOURCE-STATUS-CHIP.md](phone/RESOURCE-STATUS-CHIP.md), [phone/BACKGROUND-QUEUE-v1006123.md](phone/BACKGROUND-QUEUE-v1006123.md), [phone/IRONWILL-SCIENCE-TRACKING-v1006125.md](phone/IRONWILL-SCIENCE-TRACKING-v1006125.md), [phone/REFINE-CATNIP-ALL-v1006122.md](phone/REFINE-CATNIP-ALL-v1006122.md), [phone/DUODECIMAL-ALL-UI-v1006120.md](phone/DUODECIMAL-ALL-UI-v1006120.md).
 - Native source: [phone/resource-tracker-native/src](phone/resource-tracker-native/src).
-- JS integration: [phone/resource-event-eta.js](phone/resource-event-eta.js), [phone/patch-resource-event-eta.py](phone/patch-resource-event-eta.py), [phone/test-resource-event-eta.cjs](phone/test-resource-event-eta.cjs), [phone/resource-tracker-phone.js](phone/resource-tracker-phone.js), [phone/science-tracker-phone.js](phone/science-tracker-phone.js), [phone/background-queue-phone.js](phone/background-queue-phone.js), [phone/live-sync-phone.js](phone/live-sync-phone.js).
+- JS integration: [phone/duodecimal-phone.js](phone/duodecimal-phone.js), [phone/patch-numeral-preferences.py](phone/patch-numeral-preferences.py), [phone/test-numeral-settings.cjs](phone/test-numeral-settings.cjs), [phone/test-options-ui.cjs](phone/test-options-ui.cjs), [phone/resource-event-eta.js](phone/resource-event-eta.js), [phone/patch-resource-event-eta.py](phone/patch-resource-event-eta.py), [phone/test-resource-event-eta.cjs](phone/test-resource-event-eta.cjs), [phone/resource-tracker-phone.js](phone/resource-tracker-phone.js), [phone/science-tracker-phone.js](phone/science-tracker-phone.js), [phone/background-queue-phone.js](phone/background-queue-phone.js), [phone/live-sync-phone.js](phone/live-sync-phone.js).
 - Server: [live-sync](live-sync), [sync](sync).
 - Watch branch: https://github.com/kd40000-dot/KittensGame-WearOS/tree/kittens-hud-ironwill-live-sync
 - Upstream pinned source: https://github.com/nuclear-unicorn/kittensgame/tree/781e379f79f1e7512d168849cba21ed111502644

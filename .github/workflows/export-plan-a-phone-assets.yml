@@ -19,6 +19,10 @@ jobs:
         run: |
           node --check phone/resource-event-eta.js
           node phone/test-resource-event-eta.cjs
+          node --check phone/duodecimal-phone.js
+          node phone/test-numeral-settings.cjs
+          node phone/test-options-ui.cjs
+          python3 -m py_compile phone/patch-numeral-preferences.py
           python3 -m py_compile phone/patch-resource-event-eta.py
       - name: Bundle phone sync assets
         shell: bash
@@ -38,6 +42,8 @@ jobs:
           cp phone/science-tracker-phone.js out/phone/
           cp phone/background-queue-phone.js out/phone/
           cp phone/resource-event-eta.js out/phone/
+          cp phone/duodecimal-phone.js out/phone/
+          cp phone/patch-numeral-preferences.py out/phone/
           cp phone/patch-resource-event-eta.py out/phone/
           cp phone/patch-mobile-options-iwguard.py out/phone/
           cp phone/patch-offline-science-calendar.py out/phone/

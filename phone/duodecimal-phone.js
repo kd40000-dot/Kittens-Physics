@@ -113,33 +113,36 @@
    // Original app exception for six-digit watch pairing code and status.
    return !!parent.closest('script,style,noscript,textarea,input,option,select,code,pre,[contenteditable=""],[contenteditable="true"],[data-dozenal-skip]');
  }
- function renderTextNode(node){
+ function renderTextNode(node,externalChange){
    if(!node||node.nodeType!==3||shouldSkip(node))return;
    var current=node.nodeValue;
    if(!current)return;
    var state=textStates.get(node);
-   // Preserve the *unconverted* React/DOM content across UI preference
-   // switches. Distinguish our own MutationObserver writes from app updates.
-   var raw=state&&current===state.output?state.raw:current;
+   // Preserve the *unconverted* React/DOM content across preference changes.
+   // A characterData event caused by React is always a fresh input, even if
+   // it coincidentally equals our previous rendered text (e.g. decimal 10
+   // following decimal 12, whose duodecimal display was also "10").
+   var raw=state&&current===state.output&&!externalChange?state.raw:current;
    var output=convertRenderedText(raw);
-   textStates.set(node,{raw:raw,output:output});
+   var pending=state?state.pendingWrites:0;
+   textStates.set(node,{raw:raw,output:output,pendingWrites:pending+(output!==current?1:0)});
    if(output!==current)node.nodeValue=output;
  }
- function queueNode(node){
+ function queueNode(node,externalChange){
    if(!node)return;
-   pendingNodes.push(node);
+   pendingNodes.push({node:node,external:!!externalChange});
    if(flushPending)return;
    flushPending=true;
    (global.requestAnimationFrame||function(fn){setTimeout(fn,15);})(function(){
      flushPending=false;
      var nodes=pendingNodes;pendingNodes=[];
      for(var k=0;k<nodes.length;k++){
-       var item=nodes[k];
-       if(item.nodeType===3){renderTextNode(item);continue;}
+       var item=nodes[k].node,external=nodes[k].external;
+       if(item.nodeType===3){renderTextNode(item,external);continue;}
        if(item.nodeType!==1&&item.nodeType!==9&&item.nodeType!==11)continue;
        if(item.nodeType===1&&item.matches('script,style,noscript,textarea,input,option,select,code,pre'))continue;
        var walk=document.createTreeWalker(item,NodeFilter.SHOW_TEXT),n;
-       while((n=walk.nextNode()))renderTextNode(n);
+       while((n=walk.nextNode()))renderTextNode(n,external);
      }
    });
  }
@@ -149,8 +152,11 @@
    var observer=new MutationObserver(function(changes){
      for(var i=0;i<changes.length;i++){
        var change=changes[i];
-       if(change.type==='characterData')queueNode(change.target);
-       else for(var j=0;j<change.addedNodes.length;j++)queueNode(change.addedNodes[j]);
+       if(change.type==='characterData'){
+         var state=textStates.get(change.target);
+         if(state&&state.pendingWrites>0){state.pendingWrites--;continue;}
+         queueNode(change.target,true);
+       }else for(var j=0;j<change.addedNodes.length;j++)queueNode(change.addedNodes[j]);
      }
    });
    observer.observe(document.body,{subtree:true,childList:true,characterData:true});

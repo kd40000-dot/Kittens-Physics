@@ -1,9 +1,13 @@
-# Kittens Game for Wear OS
+# Kittens Physics
 
-> **This is the historical default branch, not the current development state.** For every new chat or code change, read the [active Kittens Game PROJECT_HANDOFF.md](https://github.com/kd40000-dot/KittensGame-WearOS/blob/live-sync-realtime/PROJECT_HANDOFF.md) first. Phone/source: `live-sync-realtime`; watch/source: `kittens-hud-ironwill-live-sync`. The handoff includes APK releases, rollback, signing requirements, and current issues.
+Dedicated repository for the Kittens Physics project (The Standard Model).
 
-Standalone Wear OS build project for Kittens Game, including the complication support and offline build overlay previously stored on the `kittens-wear-build` branch of `Anki-Android`.
+## Stable checkpoint
 
-The original pre-split branch tip remains preserved in `kd40000-dot/Anki-Android` at `backup-pre-cleanup-2026-10-04--kittens-wear-build`.
+Alpha 37: Alpha 29 plus in-game resource forecasts, without experimental notification tracking.
 
-Current imported source: `4610d5c9a7557109bef35ec7044698c916e4c6e9` (Kittens Wear 1.1.5).
+## Next development task
+
+Build and validate a standalone native Android resource tracker using GitHub Actions before integrating it into the game. Keep Alpha 37 unchanged during prototype testing.
+
+Legacy WearOS and phone project files are removed from the active main branch. Earlier commits remain in Git history for recovery.

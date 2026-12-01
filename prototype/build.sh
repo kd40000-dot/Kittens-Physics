@@ -14,7 +14,7 @@ java -cp "$work/tests" com.kittensphysics.trackerprototype.ForecastTest
 "$bt/aapt2" compile --dir src/main/res -o "$work/res.zip"
 "$bt/aapt2" link -I "$platform" --manifest src/main/AndroidManifest.xml --java "$work/generated" -o "$work/resources.apk" "$work/res.zip"
 mapfile -d '' -t sources < <(find src/main/java "$work/generated" -name '*.java' -print0)
-javac -source 8 -target 8 -bootclasspath "$platform" -d "$work/classes" "${sources[@]}"
+javac --release 8 -classpath "$platform" -d "$work/classes" "${sources[@]}"
 jar cf "$work/classes.jar" -C "$work/classes" .
 "$bt/d8" --lib "$platform" --min-api 26 --output "$work/dex" "$work/classes.jar"
 cp "$work/resources.apk" "$work/unsigned.apk"

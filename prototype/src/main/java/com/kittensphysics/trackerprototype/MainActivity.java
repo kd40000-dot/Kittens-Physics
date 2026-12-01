@@ -25,7 +25,7 @@ public final class MainActivity extends Activity {
   button("Stop tracking and clear alerts",()->{Tracker.stop(this);render();});
   button("Request notification permission",this::permission);
   button("Allow exact milestone alarms",()->{if(Build.VERSION.SDK_INT>=31)launch(new Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM,Uri.parse("package:"+getPackageName())));});
-  button("Live Updates settings",()->{if(Build.VERSION.SDK_INT>=36)launch(new Intent(Settings.ACTION_MANAGE_APP_PROMOTED_NOTIFICATIONS).putExtra(Settings.EXTRA_APP_PACKAGE,getPackageName()).putExtra(Intent.EXTRA_PACKAGE_NAME,getPackageName()));else settings();});
+  button("Live Updates settings",()->{if(Build.VERSION.SDK_INT>=36)launch(new Intent(Settings.ACTION_APP_NOTIFICATION_PROMOTION_SETTINGS).setData(Uri.parse("package:"+getPackageName())).putExtra(Settings.EXTRA_APP_PACKAGE,getPackageName()).putExtra(Intent.EXTRA_PACKAGE_NAME,getPackageName()));else settings();});
   button("Android notification settings",this::settings);
   text("Start a test, leave the app or lock the phone. Routine screen-off updates stop; only milestone alarms can wake the CPU. Unlocking refreshes the projection. Android controls promotion and sound.",14);
  }

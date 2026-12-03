@@ -1,17 +1,13 @@
 # Kittens Physics
 
-Dedicated repository for the Kittens Physics project (The Standard Model).
+Dedicated repository for Kittens Physics (The Standard Model).
 
 ## Stable checkpoint
 
-Alpha 29 is the sole stable game development baseline, per the decision on 2026-12-02. Future game changes must start from the original Alpha 29 build, not Alpha 30–38. The later resource forecasting, notification tracking and notification cleanup experiments are retained for reference only; do not carry them forward without explicit approval.
+Alpha 39 (Scientific Notebook foundations) was validated by the user on 2026-12-03. It is the current approved development checkpoint, built directly from Alpha 29. Alpha 29 remains the pre-notebook recovery baseline. Alpha 40 (Experimental Archive) is the next candidate, based on Alpha 39, pending device validation. Alpha 30–38 experiments are excluded; no resource forecasting or notification work without explicit approval.
 
-## Separate experiments
+## Development
 
-The standalone native Android resource tracker remains isolated on `experiment/native-resource-tracker`. Its successful cloud build does not constitute approval to integrate it into the game. Keep the Alpha 29 game baseline unchanged during any separate prototype testing.
+See [HANDOFF.md](HANDOFF.md) for implementation, tests, limitations and the next phase. The native resource tracker remains isolated and paused on `experiment/native-resource-tracker`.
 
-## Recovery notes
-
-A development checkpoint change does not downgrade an installed APK or remove notification records already stored on a device. Android may reject installation of the original Alpha 29 APK over a newer version. Preserve game saves and do not uninstall or clear app data to roll back without a verified backup.
-
-Legacy WearOS and phone project files are removed from the active main branch. Earlier commits remain in Git history for recovery.
+Preserve game saves and do not uninstall or clear app data to roll back without a verified backup. Earlier legacy project commits remain in Git history.

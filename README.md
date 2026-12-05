@@ -4,7 +4,7 @@ Dedicated repository for Kittens Physics (The Standard Model).
 
 ## Stable checkpoint
 
-Alpha 41 was validated by the user on 2026-12-05 for investigation persistence and is the current approved development checkpoint. It includes the Scientific Notebook and Experimental Archive. Alpha 42 (Engineering Archive) is the next candidate, based directly on Alpha 41, pending device validation. Alpha 29 remains the pre-notebook recovery baseline. Alpha 30–38 experiments are excluded; no resource forecasting or notification work without explicit approval.
+Alpha 42 (Engineering Archive) was confirmed functional by the user on 2026-12-05 and is the current approved development checkpoint. The user questioned the archive's usefulness; leave it unchanged for now and revisit whether to flesh it out or remove it when core scientific gameplay has developed. Alpha 43 (Contextual Scientific References) is the next candidate, based directly on Alpha 42, pending device validation. Alpha 41 retains the validated investigation persistence fix. Alpha 29 remains the pre-notebook recovery baseline. Alpha 30–38 experiments are excluded; no resource forecasting or notification work without explicit approval.
 
 ## Development
 

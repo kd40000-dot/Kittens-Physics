@@ -17,10 +17,14 @@ const { chromium }=require("playwright");
   const page=await browser.newPage({viewport:{width:393,height:852},isMobile:true,hasTouch:true,deviceScaleFactor:1});
   const errors=[],external=[],bad=[];
   page.on("pageerror",e=>errors.push(String(e)));
+  page.on("console",m=>{if(m.type()==="error")console.error("Browser:",m.text());});
   page.on("response",r=>{if(r.status()>=400)bad.push(r.url()+" "+r.status());});
   await page.route("**/*",route=>{if(route.request().url().startsWith(origin+"/"))return route.continue();external.push(route.request().url());return route.abort();});
   await page.goto(origin+"/");
-  await page.waitForFunction(()=>document.documentElement.dataset.ready==="true");
+  try{
+   await page.waitForFunction(()=>["true","error"].includes(document.documentElement.dataset.ready),{},{timeout:10000});
+   assert.equal(await page.locator("html").getAttribute("data-ready"),"true",await page.locator("#status").textContent());
+  }catch(e){console.error("Editor initialization:",await page.locator("#status").textContent(),errors);throw e;}
   assert.equal(await page.locator("math-field").count(),3);
   const position=async()=>page.locator("#width").evaluate(el=>({x:el.offsetLeft,y:el.offsetTop,w:el.offsetWidth,h:el.offsetHeight}));
   const before=await position();

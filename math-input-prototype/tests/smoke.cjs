@@ -124,6 +124,27 @@ const { chromium }=require("playwright");
   await page.setViewportSize({width:393,height:852});
   await page.locator("#clear").click();
   for(const id of ["length","width","harvest","expression","symbolic","matrix"])assert.equal(await page.locator("#"+id).evaluate(el=>el.value),"");
+  // Research widgets mount/unmount while the shared keyboard persists.
+  await page.evaluate(()=>{
+   const section=document.createElement("section");section.id="dynamic-investigation";
+   const slot=document.createElement("div");slot.className="math-slot";
+   const field=document.createElement("math-field");field.id="dynamic-answer";
+   slot.append(field);section.append(slot);document.getElementById("content").append(section);
+   window.dynamicEdits=[];
+   window.removeDynamic=window.prototypeMathEditor.registerMath(field,{onInput:latex=>window.dynamicEdits.push(latex)});
+  });
+  await open("dynamic-answer");await tab("numeric");await key("3");
+  assert.equal(await value("dynamic-answer"),"3");
+  assert.deepEqual(await page.evaluate(()=>window.dynamicEdits),["3"]);
+  await page.evaluate(()=>document.getElementById("dynamic-investigation").remove());
+  await kb.waitFor({state:"hidden"});
+  assert.equal(await kb.getAttribute("data-target"),null,"unmount must discard the active editing target");
+  await open("expression");await key("4");
+  assert.equal(await value("expression"),"4");
+  await page.evaluate(()=>window.prototypeMathEditor.destroy());
+  assert.equal(await kb.count(),0,"destroy removes the singleton keyboard");
+  assert.equal(await page.locator("#insert-palette").count(),0);
+  assert.equal(await page.evaluate(()=>document.body.style.getPropertyValue("--keyboard-padding")),"");
   await page.evaluate(()=>document.fonts.ready);
   assert.deepEqual(external,[],"no external requests");
   assert.deepEqual(errors,[],"no script errors");

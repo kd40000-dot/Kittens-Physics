@@ -12,7 +12,7 @@
 <body>
 <main id="content">
 <header><h1>Mathematical input</h1><select id="theme" aria-label="Theme"><option value="dracula">Dracula</option><option value="light">Light</option></select></header>
-<p class="intro">Standalone input test — no access to Kittens Physics saves. Try the three input modes, editing and navigating with the keyboard.</p>
+<p class="intro">Standalone input test — no access to Kittens Physics saves. Try native quantities and the shared mathematical editor. Every math field has the same keyboard.</p>
 <p id="status" role="status">Loading local MathLive…</p>
 <section><h2>1. Simple quantities</h2>
 <p>Choose field dimensions and predict the harvest. No duplicate previews.</p>
@@ -22,17 +22,38 @@
 </section>
 <section><h2>2. Numerical expressions</h2><p>Enter a mathematical expression for a biomass prediction. Use fractions, powers and functions directly in the field.</p>
 <label for="expression">Predicted biomass (kg)</label><div class="math-slot" id="expression-slot"></div>
-<div class="actions"><button type="button" data-keyboard="expression">Math keyboard</button><button type="button" data-palette="expression">Insert</button><button type="button" data-next="symbolic">Next</button></div></section>
+</section>
 <section><h2>3. Symbolic expressions</h2><p>Enter a function of time. This is an editor test, not an answer checker.</p>
 <label for="symbolic">B(t)</label><div class="math-slot" id="symbolic-slot"></div>
 <div class="variables" id="variables" aria-label="Insert variable"><button type="button" data-insert="K">K</button><button type="button" data-insert="C">C</button><button type="button" data-insert="r">r</button><button type="button" data-insert="t">t</button></div>
-<div class="actions"><button type="button" data-keyboard="symbolic">Math keyboard</button><button type="button" data-palette="symbolic">Insert</button><button type="button" data-next="matrix">Next</button></div></section>
+</section>
 <section><h2>4. Advanced notation</h2><p>Test fractions, matrices, integrals and Greek symbols. These constructs are not yet validated by the game.</p>
-<label for="matrix">Mathematical expression</label><div class="math-slot tall" id="matrix-slot"></div>
+<label for="matrix">Mathematical expression</label><div class="math-slot" id="matrix-slot"></div>
 <div class="actions"><button type="button" data-example="matrix">Matrix example</button><button type="button" data-example="integral">Integral example</button></div>
-<div class="actions"><button type="button" data-keyboard="matrix">Math keyboard</button><button type="button" data-palette="matrix">Insert</button><button type="button" id="hide">Hide keyboard</button></div></section>
+</section>
 <section><h2>Editor diagnostics</h2><details><summary>Inspect exported input</summary><pre id="diagnostics"></pre></details><div class="actions"><button type="button" id="fill">Load examples</button><button type="button" id="clear">Clear all</button></div><p class="muted">Expressions are exported as LaTeX. The game’s existing answer validator is deliberately not connected in this prototype.</p></section>
 </main>
+<aside id="game-keyboard" hidden aria-label="Mathematical keyboard">
+ <div class="keyboard-inner">
+  <div class="keyboard-tools" aria-label="Editing tools">
+   <button type="button" data-tool="undo" aria-label="Undo">↶</button>
+   <button type="button" data-tool="redo" aria-label="Redo">↷</button>
+   <button type="button" data-tool="selectAll" aria-label="Select all">All</button>
+   <button type="button" data-tool="copyToClipboard" aria-label="Copy">Copy</button>
+   <button type="button" data-tool="pasteFromClipboard" aria-label="Paste">Paste</button>
+   <button type="button" data-tool="palette" aria-label="Insert notation">Insert</button>
+   <button type="button" data-tool="hide" aria-label="Hide keyboard">⌄</button>
+  </div>
+  <div id="keyboard-tabs" role="tablist" aria-label="Keyboard pages">
+   <button type="button" role="tab" data-tab="numeric" aria-selected="true">123</button>
+   <button type="button" role="tab" data-tab="letters" aria-selected="false">abc</button>
+   <button type="button" role="tab" data-tab="greek" aria-selected="false">αβγ</button>
+   <button type="button" role="tab" data-tab="functions" aria-selected="false">ƒ(x)</button>
+  </div>
+  <div id="key-grid" aria-label="Mathematical keys"></div>
+  <div id="key-navigation" aria-label="Cursor and editing keys"></div>
+ </div>
+</aside>
 <dialog id="insert-palette" aria-labelledby="palette-title">
  <div class="palette-header"><h2 id="palette-title">Insert mathematical notation</h2><button type="button" id="palette-close" aria-label="Close insert palette">Close</button></div>
  <div class="palette-grid">

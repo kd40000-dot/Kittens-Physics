@@ -14,7 +14,8 @@
  const functions=new Set(["sin","cos","tan","exp","ln","log"]);
  class Unsupported extends Error{}
  const fail=()=>{throw new Unsupported("Unsupported or incomplete mathematical expression");};
- function translate(latex){
+ function translate(latex,vars=[]){
+  const names=new Set(Array.isArray(vars)?vars.filter(v=>typeof v==="string"&&/^[A-Za-z][A-Za-z0-9_]*$/.test(v)&&v.length<=32):[]);
   if(typeof latex!=="string"||latex.length>MAX_LENGTH)return {ok:false,reason:"unsupported"};
   let i=0,tokens=0,depth=0;
   const count=()=>{if(++tokens>MAX_TOKENS)fail();};
@@ -79,7 +80,16 @@
    }else if(/[0-9.]/.test(c||"")){
     const m=/^(?:\d+(?:\.\d*)?|\.\d+)/.exec(latex.slice(i));
     if(!m)fail();value=m[0];i+=value.length;
-   }else if(/[A-Za-z]/.test(c||"")){value=c;i++;}
+   }else if(/[A-Za-z]/.test(c||"")){
+    // Multi-character identifiers are meaningful only when the question
+    // explicitly declares them. Preserve ordinary adjacent letter multiplication.
+    const indexed=/^([A-Za-z])_(?:\{(\d+)\}|(\d))/.exec(latex.slice(i));
+    if(indexed&&names.has(indexed[1]+(indexed[2]||indexed[3]))){value=indexed[1]+(indexed[2]||indexed[3]);i+=indexed[0].length;}
+    else{
+     const named=[...names].filter(v=>v.length>1&&latex.startsWith(v,i)).sort((a,b)=>b.length-a.length)[0];
+     if(named){value=named;i+=named.length;}else{value=c;i++;}
+    }
+   }
    else fail();
    skip();
    if(latex[i]==="^"){i++;const power=exponent();value=value==="e"?"exp("+power+")":"("+value+")^("+power+")";skip();}

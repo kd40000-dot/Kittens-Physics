@@ -5,9 +5,9 @@ var KGPhysicsMathEditor=(function(){
         if(!editor)editor=KGMathEditor.create({fontsDirectory:new URL('lib/mathlive/fonts/',document.baseURI).href,scrollContainer:function(el){return el.closest('.page-content');}});
         return editor;
     }
-    function convert(raw){var out=KGMathAnswerAdapter.translate(raw);return out.ok?out.expression:null;}
+    function convert(raw,vars){var out=KGMathAnswerAdapter.translate(raw,vars);return out.ok?out.expression:null;}
     function numeric(raw){var result=convert(raw);return result===null?NaN:KGSymbolic.numeric(result);}
-    function equivalent(raw,target,vars,positive){var result=convert(raw);return result===null?'unsupported':KGSymbolic.equivalent(result,target,vars,positive);}
+    function equivalent(raw,target,vars,positive){var result=convert(raw,vars);return result===null?'unsupported':KGSymbolic.equivalent(result,target,vars,positive);}
     function pause(){if(editor)editor.suspend();}
     function resume(){if(editor)editor.resume();}
     function close(){return editor?editor.close():false;}

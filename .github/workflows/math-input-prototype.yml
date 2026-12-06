@@ -58,5 +58,7 @@ jobs:
           else
             "$RUNNER_TEMP/mathlive-browser/node_modules/.bin/playwright" install --with-deps chromium
           fi
+      - name: Test fail-closed answer adapter
+        run: node math-input-prototype/tests/answer-adapter.cjs
       - name: Check real editor and offline layout
         run: node math-input-prototype/tests/smoke.cjs

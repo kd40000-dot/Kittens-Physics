@@ -1,0 +1,36 @@
+/* Reusable keyboard and field styling. The host supplies theme variables and a scroll container. */
+.math-slot{margin:6px 0 8px;display:flex;align-items:center;background:var(--panel);border:1px solid var(--border);border-radius:5px}
+.math-slot math-field{display:block;flex:1;min-width:0;width:100%;color:var(--text);background:transparent;border:0;--caret-color:var(--accent);--selection-background-color:#6272a466;--placeholder-color:var(--accent)}
+/* Native parent owns safe insets. Only this shared keyboard uses fixed positioning. */
+#game-keyboard[hidden]{display:none!important}
+.math-slot{height:76px;overflow:hidden}
+.math-slot math-field{height:100%;max-height:100%;font-size:21px;padding:6px 8px;overflow:auto;outline:none}
+.math-slot math-field::part(virtual-keyboard-toggle),math-field::part(menu-toggle){display:none}
+.math-slot math-field:focus-within{outline:2px solid var(--accent);border-radius:4px}
+.math-slot:focus-within{border-color:var(--accent)}
+#game-keyboard{position:fixed;inset:auto 0 0;background:var(--panel);border-top:1px solid var(--border);z-index:20;padding:5px 6px 6px;max-height:70vh;overflow-y:auto;overscroll-behavior:contain}
+.keyboard-inner{max-width:680px;margin:auto;display:grid;gap:4px}
+.keyboard-tools,#keyboard-tabs,#key-navigation,#key-grid{display:grid;gap:4px;min-width:0}
+.keyboard-tools{grid-template-columns:repeat(7,minmax(0,1fr))}
+#keyboard-tabs{grid-template-columns:repeat(4,minmax(0,1fr))}
+#key-grid{grid-template-columns:repeat(var(--columns,6),minmax(0,1fr))}
+#key-navigation{grid-template-columns:repeat(6,minmax(0,1fr))}
+#game-keyboard button{min-width:0;width:100%;height:clamp(34px,6vh,46px);min-height:0;padding:0 1px;border:0;border-radius:5px;background:var(--keycap-background,var(--panel,#44475a));color:var(--text);font:500 17px/1 system-ui,sans-serif;white-space:nowrap;touch-action:manipulation;user-select:none;-webkit-tap-highlight-color:transparent}
+#game-keyboard .keyboard-tools button{font-size:clamp(11px,3.2vw,15px);height:34px;background:transparent}
+#keyboard-tabs button{height:32px;background:transparent;border-radius:0;border-bottom:2px solid transparent;font-size:15px}
+#keyboard-tabs button[aria-selected=true]{color:var(--accent);border-bottom-color:var(--accent)}
+#game-keyboard button:active{background:var(--border)}
+#key-navigation button{background:var(--bg)}
+#key-grid[style*="10"] button{font-size:clamp(12px,4vw,16px)}
+#insert-palette{box-sizing:border-box;width:min(440px,calc(100% - 24px));max-width:calc(100% - 24px);max-height:calc(100% - 24px);margin:auto;padding:12px;overflow:auto;overscroll-behavior:contain;color:var(--text);background:var(--panel);border:1px solid var(--border);border-radius:10px}
+#insert-palette::backdrop{background:#0009}
+.palette-header{position:sticky;top:-12px;background:var(--panel);display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;z-index:1}
+.palette-header h2{margin:0;font-size:16px}
+.palette-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:8px}
+.palette-grid button{text-align:left;overflow-wrap:anywhere;background:var(--bg);color:var(--text)}
+@media(max-height:500px){
+ #game-keyboard{max-height:65vh;padding:3px 6px}
+ .keyboard-inner,.keyboard-tools,#keyboard-tabs,#key-navigation,#key-grid{gap:2px}
+ #game-keyboard button{height:28px;font-size:15px}
+ #game-keyboard .keyboard-tools button,#keyboard-tabs button{height:25px}
+}

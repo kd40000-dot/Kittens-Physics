@@ -62,3 +62,14 @@ jobs:
         run: node math-input-prototype/tests/answer-adapter.cjs
       - name: Check real editor and offline layout
         run: node math-input-prototype/tests/smoke.cjs
+      - name: Archive integration source and pinned offline assets
+        if: github.ref_name == 'experiment/mathlive-game-integration'
+        run: |
+          tar -czf "$RUNNER_TEMP/alpha48-integration-source.tar.gz" game-integration math-input-prototype/src/main/assets math-input-prototype/build/assets/vendor/mathlive
+      - uses: actions/upload-artifact@v4
+        if: github.ref_name == 'experiment/mathlive-game-integration'
+        with:
+          name: Alpha48-integration-source
+          path: ${{ runner.temp }}/alpha48-integration-source.tar.gz
+          if-no-files-found: error
+          retention-days: 30

@@ -1,0 +1,29 @@
+
+/* Kittens Physics host integration, without changing ordinary game layout. */
+body {
+  --kg-math-panel:#f7f7f8;--kg-math-text:#232634;--kg-math-border:#777d93;
+  --kg-math-accent:#17577a;--kg-math-key:#e4e6ed;--kg-math-bg:#fff;
+}
+body.scheme-dark,body.scheme-black,body.scheme-factory,body.scheme-minimalist,body.scheme-vessel,body.scheme-bluish{
+  --kg-math-panel:#24262c;--kg-math-text:#ececf2;--kg-math-border:#737889;
+  --kg-math-accent:#a9dce5;--kg-math-key:#3b3e48;--kg-math-bg:#1a1b20;
+}
+body.scheme-dracula{
+  --kg-math-panel:#303441;--kg-math-text:#f8f8f2;--kg-math-border:#6272a4;
+  --kg-math-accent:#8be9fd;--kg-math-key:#44475a;--kg-math-bg:#282a36;
+}
+.kg-math-editor-host,.kg-math-field-slot{
+  --panel:var(--kg-math-panel);--text:var(--kg-math-text);--border:var(--kg-math-border);
+  --accent:var(--kg-math-accent);--keycap-background:var(--kg-math-key);--bg:var(--kg-math-bg);
+}
+#game-keyboard{z-index:12000;box-sizing:border-box;bottom:var(--sab,0px);left:var(--sal,0px);right:var(--sar,0px);color:var(--text);font-family:system-ui,sans-serif}
+#game-keyboard *,#insert-palette *{box-sizing:border-box}
+#game-keyboard button,#insert-palette button{font-family:system-ui,sans-serif;cursor:pointer}
+#insert-palette{color:var(--text);padding:12px}
+#insert-palette button{border:1px solid var(--border);border-radius:5px;padding:8px;min-height:44px}
+.kg-math-field-slot{min-width:0;width:100%;height:76px;box-sizing:border-box;overflow:hidden}
+.kg-math-field-slot math-field{box-sizing:border-box;user-select:text;-webkit-user-select:text}
+.kg-math-answer-with-unit{display:flex;align-items:center;gap:8px}
+.kg-math-answer-with-unit .math-slot{flex:1}
+.kg-math-answer-with-unit>span{flex:0 0 auto}
+.kg-physics-investigation .kg-physics-answer input[inputmode=numeric]{max-width:112px}

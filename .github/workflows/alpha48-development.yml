@@ -27,6 +27,9 @@ jobs:
           unzip -q build/alpha48/alpha47-baseline.zip -d build/alpha48/baseline
           cd build/alpha48/baseline
           sha256sum --check SHA256SUMS
+          echo "57b200490333e42197c4c9490a351b5fe9b3cc9a5ee52610766dccb708f6965b  alpha47-source-patch.zip" | sha256sum -c -
+          unzip -q alpha47-source-patch.zip -d source-patch
+          unzip -q alpha47.apk -d extracted
       - name: Prepare offline MathLive and game overlay
         run: |
           set -euo pipefail
@@ -35,7 +38,23 @@ jobs:
           python game-integration/prepare.py build/alpha48/baseline/alpha47.apk build/alpha48/overlay --vendor math-input-prototype/build/assets/vendor/mathlive
           node --check build/alpha48/overlay/mobile/jsx/widgets/widgets.jsx.js
           node --check build/alpha48/overlay/lib/math-editor.js
+          cp -a build/alpha48/overlay/. build/alpha48/baseline/extracted/assets/public/
+          node game-integration/test_game_validator.cjs build/alpha48/baseline/extracted/assets/public
+          for test in test_symbolic.js test_concepts.js test_simplify.js test_references.js test_coherent.js; do
+            node "build/alpha48/baseline/source-patch/$test" build/alpha48/baseline/extracted/assets/public
+          done
           python game-integration/package.py build/alpha48/baseline/alpha47.apk build/alpha48/overlay build/alpha48/unsigned.apk
+      - name: Run real game UI regression
+        run: |
+          set -euo pipefail
+          python -m pip install playwright==1.56.0
+          if command -v google-chrome >/dev/null; then
+            export CHROME_BIN=$(command -v google-chrome)
+          else
+            python -m playwright install --with-deps chromium
+            export CHROME_BIN=$(python -c "from playwright.sync_api import sync_playwright; p=sync_playwright().start(); print(p.chromium.executable_path); p.stop()")
+          fi
+          python game-integration/test_game_ui.py build/alpha48/baseline/source-patch/test_symbolic_ui.py build/alpha48/baseline/extracted/assets/public
       - name: Install Android SDK build tools
         run: |
           set -euo pipefail

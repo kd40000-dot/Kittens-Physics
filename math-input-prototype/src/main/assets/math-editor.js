@@ -46,10 +46,32 @@
  function edit(el,action){
   const state=notifications.get(el);
   if(!state||!el.isConnected)return;
-  // A programmatic host assignment is not itself a user edit.
-  state.last=el.value;
+  // Flush any preceding native edit before applying the controller command.
+  publish(el);
   action();
   publish(el);
+  reconcileLater(el);
+ }
+ // MathLive handles keyboard input through an internal focus sink. Its
+ // mutation can happen after capture listeners and their microtasks.
+ // Reconcile at the end of the task and on the next paint, even if a
+ // shadow-DOM event was consumed by the editor. Deduplicate by value.
+ function reconcileLater(el){
+  const state=notifications.get(el);
+  if(!state||!el.isConnected)return;
+  if(state.timer===undefined)state.timer=setTimeout(()=>{
+   state.timer=undefined;if(notifications.get(el)===state)publish(el);
+  },0);
+  if(state.frame===undefined)state.frame=requestAnimationFrame(()=>{
+   state.frame=undefined;if(notifications.get(el)===state)publish(el);
+  });
+ }
+ function nativeTarget(event){
+  const el=event.composedPath().find(node=>registered(node));
+  if(el)return el;
+  // Some browser/MathLive combinations retarget keyboard events to a
+  // hidden input. Only use the active editor while it owns DOM focus.
+  return active&&document.activeElement===active?active:null;
  }
  function listen(target,name,handler,settings){
   target.addEventListener(name,handler,settings);
@@ -176,6 +198,16 @@
   for(const b of palette.querySelectorAll("[data-template]"))b.addEventListener("click",()=>finishPalette(b.dataset.template));
   byId("palette-close").addEventListener("click",()=>finishPalette());
   palette.addEventListener("cancel",e=>{e.preventDefault();finishPalette();});
+  for(const name of ["keydown","keyup","input","compositionend","paste","cut"]){
+   listen(document,name,event=>{
+    const el=nativeTarget(event);
+    if(el)reconcileLater(el);
+   },true);
+  }
+  listen(document,"keyup",event=>{
+   const el=nativeTarget(event);
+   if(el)publish(el);
+  },true);
   listen(document,"focusin",e=>{if(!registered(e.target)&&e.target.matches("input,select")&&!palette.open)hide();});
   listen(document,"pointerdown",e=>{
    if(active&&!keyboard.contains(e.target)&&!palette.contains(e.target)&&!e.target.closest("math-field")&&!e.target.closest("[data-insert]"))hide(true);
@@ -195,6 +227,8 @@
   if(!cleanup)return;
   if(active===el)hide(true);
   if(paletteTarget===el){paletteTarget=null;paletteSelection=null;if(palette.open)palette.close();hide(true);}
+  const state=notifications.get(el);
+  if(state){clearTimeout(state.timer);cancelAnimationFrame(state.frame);}
   cleanup();fields.delete(el);nativeFields.delete(el);notifications.delete(el);
  }
  function registerMath(el,config={}){
@@ -208,15 +242,14 @@
   notifications.set(el,{last:el.value,onInput:config.onInput});
   on("contextmenu",e=>e.preventDefault());
   on("pointerdown",()=>{focusEpoch++;pendingFocus=null;});
-  on("focus",()=>{const state=notifications.get(el);if(state)state.last=el.value;show(el);});on("pointerup",()=>show(el));
-  on("input",()=>publish(el));
-  on("change",()=>publish(el));
+  on("focus",()=>show(el));on("pointerup",()=>show(el));
+  on("input",()=>{publish(el);reconcileLater(el);});
+  on("change",()=>{publish(el);reconcileLater(el);});
+  on("keyup",()=>{publish(el);reconcileLater(el);});
   on("keydown",e=>{
-   const state=notifications.get(el);
-   if(state)state.last=el.value;
-   if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();e.stopImmediatePropagation();next(el.id);}
+   if(e.key==="Enter"&&!e.shiftKey){publish(el);e.preventDefault();e.stopImmediatePropagation();next(el.id);return;}
    if(e.altKey&&e.key==="="){e.preventDefault();e.stopImmediatePropagation();return;}
-   queueMicrotask(()=>publish(el));
+   reconcileLater(el);
   },true);
   on("move-out",e=>e.preventDefault());
   return ()=>unregister(el);
@@ -240,6 +273,7 @@
   const state=notifications.get(el);
   if(!state)throw Error("Math field is not registered");
   const value=String(latex);
+  clearTimeout(state.timer);cancelAnimationFrame(state.frame);state.timer=undefined;state.frame=undefined;
   if(el.value!==value)el.setValue(value,{silenceNotifications:true});
   state.last=el.value;
  }

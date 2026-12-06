@@ -1,4 +1,4 @@
-# Kittens Physics mathematical input — standalone prototype 0.1
+# Kittens Physics mathematical input — standalone prototype 0.2
 
 Stable game baseline: Alpha 47. This experiment is a different app (com.kittensphysics.mathinputprototype) and does not change or read game data.
 
@@ -13,3 +13,6 @@ Build uses a disposable prototype signing key, never the game key. Later test bu
 ## CI
 
 Use Android SDK 36, Java 17, Node 22. Run bash build.sh. The APK includes all runtime assets, verifies its signature and absence of INTERNET permission. Browser smoke test uses Playwright Chromium with requests restricted to local server. Device keyboard testing remains manual.
+
+## 0.2 mobile integration regression checklist
+The 0.1 phone report identified a clipped gray popup, unstable nested menus, oversized integral key, rounded-screen clipping, a misleading mode selector and Android IME appearing above MathLive on return. 0.2 disables the default context menu and automatic suggestion/environment popovers, uses a flat scrollable Insert dialog, custom compact keyboard pages and math-mode defaults, and manages native safe area and suspension explicitly. The app closes the keyboard on backgrounding, retains expressions in memory and requires a fresh tap after returning. Native numeric fields still use the Android IME. Check repeated taps, all keyboard tabs and the integral key, the last insert entry, selection insertion, system Back, background/foreground with each keyboard, small portrait and landscape viewports, physical keyboard and clipboard. Browser smoke coverage includes 320px width and simulated suspension; it cannot establish native inset or IME behavior. Prototype signing remains disposable; no game integration or game data changes.

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Reproduce the Alpha48 web-asset overlay against the exact approved Alpha47 APK."""
-import argparse, hashlib, pathlib, re, shutil, zipfile
+import argparse, hashlib, pathlib, shutil, zipfile
 ROOT=pathlib.Path(__file__).resolve().parents[1]
 BASE_SHA="8ec45784c48afaa3096d4c404dea4a115223d08fa86abe0174bc48c70cb2141d"
 p=argparse.ArgumentParser()
@@ -20,16 +20,14 @@ def once(s,old,new):
     return s.replace(old,new,1)
 s=load("mobile/jsx/widgets/widgets.jsx.js")
 s=once(s,"KGSymbolic.equivalent(self.state.answer,q.target,q.vars,q.positive)","KGPhysicsMathEditor.equivalent(self.state.answer,q.target,q.vars,q.positive)")
-s=once(s,"event.a.map(KGSymbolic.numeric)","event.a.map(function(raw,i){return event.t==='trial'||(event.t==='design'&&i<physicsDesignQuantityCount(KGDiscovery.context(game,selfName,selfPreview).spec))?KGSymbolic.numeric(raw):KGPhysicsMathEditor.numeric(raw);})") if False else s
 s=once(s,"var computed=event.a.map(KGSymbolic.numeric);","var spec=this.project().spec;var computed=event.a.map(function(raw,i){return event.t==='trial'||(event.t==='design'&&i<physicsDesignQuantityCount(spec))?KGSymbolic.numeric(raw):KGPhysicsMathEditor.numeric(raw);});")
 start=s.index("function physicsMathDraft(");end=s.index("var WPhysicsSymbolicPractice=",start)
 s=s[:start]+'''// Design controls are quantities; coefficients and predictions are expressions.
-function physicsDesignQuantityCount(spec){return spec.designInputs.length-spec.proposalQuantityOutputCount;}
+function physicsDesignQuantityCount(spec){return spec.choices?1:spec.designInputs.length-spec.outputs.length;}
 function physicsNumericSyntax(){return $r('p',{className:'kg-instructional-text kg-symbolic-syntax'},KGText('physics.math.expressionHint','Enter a number or mathematical expression in the requested units. Only supported expressions can be verified.'));}
 '''+s[end:]
 # The design model has either a discrete choice with predicted outputs or
 # explicit geometry variables. Use actual spec metadata rather than labels.
-s=s.replace("return spec.designInputs.length-spec.proposalQuantityOutputCount;","return spec.choices?1:spec.designInputs.length-spec.outputs.length;")
 s=once(s,"T('syntax','Enter the right-hand expression using {0}. Use *, /, ^, sin(), cos(), exp(); parentheses or function brackets are accepted. Variables are case-sensitive.',[q.vars.join(', ')])","KGText('physics.math.symbolicHint','Enter the right-hand expression using {0}. Variables are case-sensitive.',[q.vars.join(', ')])")
 old="$r('label',{className:'kg-physics-answer'},$r('input',{type:'text',inputMode:'text',autoComplete:'off',autoCapitalize:'none',spellCheck:false,maxLength:192,'aria-label':T('symbolicAnswer','Symbolic answer'),placeholder:T('symbolicAnswer','Symbolic answer'),value:self.state.answer,onChange:function(e){self.setState({answer:e.target.value,result:null,show:false});}})),physicsMathDraft(self.state.answer,q.vars)"
 s=once(s,old,"KGPhysicsMathEditor.field(T('symbolicAnswer','Symbolic answer'),self.state.answer,function(value){self.setState({answer:value,result:null,show:false});})")

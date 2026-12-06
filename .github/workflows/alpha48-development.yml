@@ -9,6 +9,11 @@ jobs:
     environment: kittens-physics-development
     timeout-minutes: 25
     steps:
+      - name: Require private repository for game assets
+        env:
+          REPOSITORY_PRIVATE: ${{ github.event.repository.private }}
+        run: |
+          test "$REPOSITORY_PRIVATE" = true || { echo "Keep the original game baseline and derived APKs private."; exit 1; }
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:

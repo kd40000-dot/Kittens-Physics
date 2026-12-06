@@ -1,7 +1,7 @@
 name: Build MathLive input prototype
 on:
   push:
-    branches: [experiment/mathlive-input]
+    branches: [experiment/mathlive-input, experiment/mathlive-game-integration]
   workflow_dispatch:
 permissions:
   contents: read

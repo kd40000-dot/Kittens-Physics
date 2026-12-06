@@ -82,7 +82,7 @@
    }else if(/[A-Za-z]/.test(c||"")){value=c;i++;}
    else fail();
    skip();
-   if(latex[i]==="^"){i++;value="("+value+")^("+exponent()+")";skip();}
+   if(latex[i]==="^"){i++;const power=exponent();value=value==="e"?"exp("+power+")":"("+value+")^("+power+")";skip();}
    if(latex[i]==="_"||latex[i]==="^")fail();
    return value;
   }
@@ -101,6 +101,7 @@
      count();result+=c==="*"||c==="/"?latex[i++]:command()==="div"?"/":"*";needValue=true;continue;
     }
     if(needValue&&(c==="*"||c==="/"||peekCommand("cdot")||peekCommand("times")||peekCommand("div")))fail();
+    if(!needValue&&/[0-9.]/.test(c||""))fail();
     const part=primary();
     if(!needValue)result+="*";
     result+=part;needValue=false;

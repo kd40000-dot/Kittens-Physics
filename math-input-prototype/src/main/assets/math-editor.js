@@ -82,15 +82,32 @@
  function registered(el){return fields.has(el);}
 
  function hideVendor(){if(window.mathVirtualKeyboard?.visible)window.mathVirtualKeyboard.hide();}
+ let paddedContainer=null,originalPadding="";
  function syncPadding(){
-  document.body.style.setProperty("--keyboard-padding",keyboard.hidden?"0px":Math.ceil(keyboard.getBoundingClientRect().height)+"px");
+  const height=keyboard.hidden?0:Math.ceil(keyboard.getBoundingClientRect().height);
+  document.body.style.setProperty("--keyboard-padding",height+"px");
+  const container=height&&active&&options.scrollContainer?.(active)||null;
+  if(paddedContainer!==container){
+   if(paddedContainer)paddedContainer.style.paddingBottom=originalPadding;
+   paddedContainer=container;
+   if(container)originalPadding=container.style.paddingBottom;
+  }
+  if(container){
+   container.style.paddingBottom=originalPadding;
+   const base=parseFloat(getComputedStyle(container).paddingBottom)||0;
+   container.style.paddingBottom=(base+height)+"px";
+  }
  }
  function reveal(el){
   requestAnimationFrame(()=>{
    if(suspended||document.activeElement!==el)return;
    const r=el.getBoundingClientRect(), bottom=keyboard.hidden?window.innerHeight:keyboard.getBoundingClientRect().top;
-   if(r.bottom>bottom-12)window.scrollBy(0,r.bottom-bottom+12);
-   else if(r.top<12)window.scrollBy(0,r.top-12);
+   const container=options.scrollContainer?.(el);
+   const area=container?.getBoundingClientRect();
+   const top=area?Math.max(12,area.top+12):12;
+   const limit=area?Math.min(bottom,area.bottom)-12:bottom-12;
+   const delta=r.bottom>limit?r.bottom-limit:r.top<top?r.top-top:0;
+   if(delta){if(container)container.scrollTop+=delta;else window.scrollBy(0,delta);}
   });
  }
  function show(f){

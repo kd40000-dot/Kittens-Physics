@@ -2,7 +2,7 @@
  "use strict";
  window.KGMathEditor=Object.freeze({create: function create(options={}){
  const byId=id=>document.getElementById(id);
- const fields=new Map(), nativeFields=new Map(), disposers=[];
+ const fields=new Map(), nativeFields=new Map(), notifications=new Map(), disposers=[];
  if(byId("game-keyboard")||byId("insert-palette"))throw Error("Only one shared mathematical keyboard may be mounted");
  const host=document.createElement("div");host.className="kg-math-editor-host";host.innerHTML="<aside id=\"game-keyboard\" hidden aria-label=\"Mathematical keyboard\">\n <div class=\"keyboard-inner\">\n  <div class=\"keyboard-tools\" aria-label=\"Editing tools\">\n   <button type=\"button\" data-tool=\"undo\" aria-label=\"Undo\">↶</button>\n   <button type=\"button\" data-tool=\"redo\" aria-label=\"Redo\">↷</button>\n   <button type=\"button\" data-tool=\"selectAll\" aria-label=\"Select all\">All</button>\n   <button type=\"button\" data-tool=\"copyToClipboard\" aria-label=\"Copy\">Copy</button>\n   <button type=\"button\" data-tool=\"pasteFromClipboard\" aria-label=\"Paste\">Paste</button>\n   <button type=\"button\" data-tool=\"palette\" aria-label=\"Insert notation\">Insert</button>\n   <button type=\"button\" data-tool=\"hide\" aria-label=\"Hide keyboard\">⌄</button>\n  </div>\n  <div id=\"keyboard-tabs\" role=\"tablist\" aria-label=\"Keyboard pages\">\n   <button type=\"button\" role=\"tab\" data-tab=\"numeric\" aria-selected=\"true\">123</button>\n   <button type=\"button\" role=\"tab\" data-tab=\"letters\" aria-selected=\"false\">abc</button>\n   <button type=\"button\" role=\"tab\" data-tab=\"greek\" aria-selected=\"false\">αβγ</button>\n   <button type=\"button\" role=\"tab\" data-tab=\"functions\" aria-selected=\"false\">ƒ(x)</button>\n  </div>\n  <div id=\"key-grid\" aria-label=\"Mathematical keys\"></div>\n  <div id=\"key-navigation\" aria-label=\"Cursor and editing keys\"></div>\n </div>\n</aside>\n<dialog id=\"insert-palette\" aria-labelledby=\"palette-title\">\n <div class=\"palette-header\"><h2 id=\"palette-title\">Insert mathematical notation</h2><button type=\"button\" id=\"palette-close\" aria-label=\"Close insert palette\">Close</button></div>\n <div class=\"palette-grid\">\n  <button data-template=\"\\frac{#@}{#?}\">a/b · Fraction</button>\n  <button data-template=\"#@^{#?}\">xⁿ · Power</button>\n  <button data-template=\"\\sqrt{#0}\">√ · Square root</button>\n  <button data-template=\"\\sqrt[#?]{#0}\">ⁿ√ · nth root</button>\n  <button data-template=\"\\left|#0\\right|\">|x| · Absolute value</button>\n  <button data-template=\"\\log_{#?}(#?)\">log · Logarithm</button>\n  <button data-template=\"\\int_{#?}^{#?}#?\\,d#?\">∫ · Integral</button>\n  <button data-template=\"\\frac{d}{d#?}#?\">d/dx · Derivative</button>\n  <button data-template=\"\\frac{d^{#?}}{d#?^{#?}}#?\">dⁿ/dxⁿ · Higher derivative</button>\n  <button data-template=\"\\sum_{#?}^{#?}#?\">Σ · Sum</button>\n  <button data-template=\"\\prod_{#?}^{#?}#?\">Π · Product</button>\n  <button data-template=\"\\lim_{#?\\to#?}#?\">lim · Limit</button>\n  <button data-template=\"\\begin{pmatrix}#?&amp;#?\\\\#?&amp;#?\\end{pmatrix}\">2 × 2 matrix</button>\n  <button data-template=\"\\arg(#0)\">arg · Argument</button>\n  <button data-template=\"\\Re(#0)\">Re · Real part</button>\n  <button data-template=\"\\Im(#0)\">Im · Imaginary part</button>\n  <button data-template=\"\\overline{#0}\">z̄ · Conjugate</button>\n </div>\n</dialog>";document.body.append(host);
  const keyboard=byId("game-keyboard"),palette=byId("insert-palette");
@@ -31,6 +31,26 @@
  let active=null, tab="numeric", uppercase=false, suspended=false, paletteTarget=null, paletteSelection=null, pendingFocus=null, focusEpoch=0;
  const grid=byId("key-grid"), tabs=byId("keyboard-tabs"), navigation=byId("key-navigation");
  function refresh(){options.onChange?.();}
+ // MathLive's public insert/executeCommand methods do not consistently emit
+ // input events. Reconcile all edit paths against the last published value.
+ // Record before invoking the host to make synchronous re-renders safe.
+ function publish(el){
+  const state=notifications.get(el);
+  if(!state||!el.isConnected)return;
+  const value=el.value;
+  if(value===state.last)return;
+  state.last=value;
+  state.onInput?.(value,el);
+  refresh();
+ }
+ function edit(el,action){
+  const state=notifications.get(el);
+  if(!state||!el.isConnected)return;
+  // A programmatic host assignment is not itself a user edit.
+  state.last=el.value;
+  action();
+  publish(el);
+ }
  function listen(target,name,handler,settings){
   target.addEventListener(name,handler,settings);
   const remove=()=>target.removeEventListener(name,handler,settings);
@@ -112,9 +132,11 @@
   if(def.command==="next"){next(f.id);return;}
   if(def.command==="palette"){openPalette();return;}
   f.focus();
-  if(def.command)f.executeCommand(def.command);
-  else f.insert(def.latex,{mode:"math"});
-  refresh();reveal(f);
+  edit(f,()=>{
+   if(def.command)f.executeCommand(def.command);
+   else f.insert(def.latex,{mode:"math"});
+  });
+  reveal(f);
  }
  function openPalette(){
   if(!active)return;
@@ -126,7 +148,7 @@
   paletteTarget=null;paletteSelection=null;
   if(palette.open)palette.close();
   if(f&&!suspended){focus(f.id);if(selection)f.selection=selection;
-   if(insert)f.insert(insert,{mode:"math"});refresh();}
+   if(insert)edit(f,()=>f.insert(insert,{mode:"math"}));}
  }
  function close(){
   if(palette.open){paletteTarget=null;paletteSelection=null;palette.close();hide(true);return true;}
@@ -173,7 +195,7 @@
   if(!cleanup)return;
   if(active===el)hide(true);
   if(paletteTarget===el){paletteTarget=null;paletteSelection=null;if(palette.open)palette.close();hide(true);}
-  cleanup();fields.delete(el);nativeFields.delete(el);
+  cleanup();fields.delete(el);nativeFields.delete(el);notifications.delete(el);
  }
  function registerMath(el,config={}){
   if(!el?.isConnected||el.localName!=="math-field"||!el.id)throw Error("Register a connected math-field with a unique id");
@@ -183,13 +205,18 @@
   el.menuItems=[];el.smartMode=false;
   const abort=new AbortController(),on=(name,fn,capture=false)=>el.addEventListener(name,fn,{signal:abort.signal,capture});
   fields.set(el,()=>abort.abort());
+  notifications.set(el,{last:el.value,onInput:config.onInput});
   on("contextmenu",e=>e.preventDefault());
   on("pointerdown",()=>{focusEpoch++;pendingFocus=null;});
-  on("focus",()=>show(el));on("pointerup",()=>show(el));
-  on("input",()=>{config.onInput?.(el.value,el);refresh();});
+  on("focus",()=>{const state=notifications.get(el);if(state)state.last=el.value;show(el);});on("pointerup",()=>show(el));
+  on("input",()=>publish(el));
+  on("change",()=>publish(el));
   on("keydown",e=>{
+   const state=notifications.get(el);
+   if(state)state.last=el.value;
    if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();e.stopImmediatePropagation();next(el.id);}
-   if(e.altKey&&e.key==="="){e.preventDefault();e.stopImmediatePropagation();}
+   if(e.altKey&&e.key==="="){e.preventDefault();e.stopImmediatePropagation();return;}
+   queueMicrotask(()=>publish(el));
   },true);
   on("move-out",e=>e.preventDefault());
   return ()=>unregister(el);
@@ -209,6 +236,13 @@
   host.remove();document.body.style.removeProperty("--keyboard-padding");
  }
  try{init();}catch(e){destroy();throw e;}
- return Object.freeze({registerMath,registerNative,unregister,focus,close,suspend,resume,destroy,insert(latex){perform({latex});}});
+ function setValue(el,latex){
+  const state=notifications.get(el);
+  if(!state)throw Error("Math field is not registered");
+  const value=String(latex);
+  if(el.value!==value)el.setValue(value,{silenceNotifications:true});
+  state.last=el.value;
+ }
+ return Object.freeze({registerMath,registerNative,unregister,focus,close,suspend,resume,destroy,setValue,insert(latex){perform({latex});}});
  }});
 })();

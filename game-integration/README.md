@@ -1,0 +1,18 @@
+# Alpha48 development builds
+
+The approved Alpha47 APK is the immutable native-shell baseline. Its SHA-256 is `8ec45784c48afaa3096d4c404dea4a115223d08fa86abe0174bc48c70cb2141d`. The seven source-patch files were verified byte-identical to their counterparts in that APK. The complete original Android sources are not present in the recovered files; this is a reproducible asset-overlay build, not a native-source rebuild.
+
+## One-time infrastructure
+- The bundled Wet Paws License permits personal/educational changes but restricts derivative distribution. Keep the game baseline and derived APKs private. The current repository is public; the owner must make it private before uploading the complete game. The signed workflow refuses to run on a public repository.
+- Store the prepared `alpha47-baseline.zip` (original APK, original source patch and checksums, no secrets) as an asset of a private release tagged `alpha47-baseline`. The available GitHub connector cannot upload release assets or change visibility.
+- Use the existing Alpha47 development signing identity, not a newly generated key. Import the original key and certificate into a password-protected PKCS12 keystore locally. Its certificate SHA-256 must equal `f748d5491f94524b11631e7331bf464e8f0403fb2c235523193dea1ac04ea84d`.
+- Create GitHub environment `kittens-physics-development`, consistent with Noesis and Axiom: secrets `KEYSTORE_BASE64`, `STORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD`; variable `CERT_SHA256`. Never commit or send private keys in chat. Production signing/release deferred. Do not clear the installed game data.
+- The manual development workflow is on the isolated integration branch. GitHub requires workflow_dispatch workflows to be present on the default branch before manual dispatch; register it there after reviewing the integration changes.
+
+## Build
+The workflow downloads the checked baseline, prepares integrity-pinned MathLive 0.111.4, overlays the source transformations, tests the original game engine and the bundled React/MathLive integration, creates the unsigned APK (versionCode 1006149), aligns it with Android SDK zipalign, signs it with apksigner, verifies the exact existing signer and publishes a private signed artifact. It will not publish a public release.
+
+## Validation
+Build #32 (ea83599) prototype Android and browser jobs passed, with adapter tests. The archived integration source for that commit was applied to the uploaded Alpha47 APK locally; unsigned package construction, ZIP checks, syntax, all ten existing symbolic tasks including indexed variables and logistic notation, and real bundled React/MathLive browser fixture passed. The baseline separately passed 528 symbolic checks, 3900 seeded projects, 900 bilingual comparisons, notebook and migration tests. The game browser fixture verified canonical numerical log, optional practice, equivalent/unverified feedback, no duplicate previews, no practice state mutation and quiz verification. Android game runtime, signed candidate CI and permanent key setup still pending. MathLive can edit integrals, matrices and other notation; the existing bounded validator does not yet solve them. Native Android shell stays unchanged. No progress, save schema, rewards, notebook or resource mechanics changed.
+
+Long term: recover or reconstruct the complete native source project, keeping the same package and signing identity; version all authorized source on GitHub and retain an immutable original baseline.

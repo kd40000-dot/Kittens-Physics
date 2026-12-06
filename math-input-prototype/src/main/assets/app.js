@@ -45,8 +45,8 @@
  });}
  function configure(id){
   const k=keyboard();if(!k||configured===id)return;
-  configured=id;
   k.layouts=id==="expression"?[basic,functions]:[basic,functions,letters,greek];
+  configured=id;
  }
  function focus(id,show=false){
   const el=byId(id);if(!el)return;
@@ -96,9 +96,8 @@
   for(const id of mathIds){
    const f=document.createElement("math-field");f.id=id;f.setAttribute("aria-label",id==="expression"?"Predicted biomass":id==="symbolic"?"Symbolic biomass solution":"Advanced notation");
    f.mathVirtualKeyboardPolicy="manual";
-   f.defaultMode="math";f.smartMode=false;
-   f.menuItems=[];
-   f.setAttribute("inputmode","none");
+   f.setAttribute("default-mode","math");
+    f.setAttribute("inputmode","none");
    f.setAttribute("popover-policy","off");
    f.setAttribute("environment-popover-policy","off");
    f.addEventListener("contextmenu",event=>event.preventDefault());
@@ -109,6 +108,9 @@
    f.addEventListener("keydown",event=>{if(event.key==="Enter"&&!event.shiftKey){event.preventDefault();next(id);}});
    f.addEventListener("move-out",event=>{if(event.detail&&event.detail.direction==="forward"){event.preventDefault();next(id);}});
    byId(id+"-slot").append(f);fields.set(id,f);
+   // menuItems is backed by the connected MathLive editor, not the detached host.
+   f.menuItems=[];
+   f.smartMode=false;
   }
   for(const id of ids.slice(0,3)){
    const f=byId(id);f.addEventListener("focus",()=>{if(keyboard())keyboard().hide();reveal(f);});
@@ -136,5 +138,5 @@
   document.documentElement.dataset.ready="true";
   refresh();
  }
- try{init();}catch(e){status.textContent="ERROR initializing editor: "+String(e.message||e);console.error(e);}
+ try{init();}catch(e){document.documentElement.dataset.ready="error";status.textContent="ERROR initializing editor: "+String(e.message||e);console.error(e);}
 })();

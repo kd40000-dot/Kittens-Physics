@@ -1,0 +1,75 @@
+name: Build Kittens Physics development APK
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  signed-development:
+    runs-on: ubuntu-latest
+    environment: kittens-physics-development
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Recover immutable Alpha47 baseline
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p build/alpha48/baseline
+          gh release download alpha47-baseline --pattern alpha47-baseline.zip --dir build/alpha48
+          unzip -q build/alpha48/alpha47-baseline.zip -d build/alpha48/baseline
+          cd build/alpha48/baseline
+          sha256sum --check SHA256SUMS
+      - name: Prepare offline MathLive and game overlay
+        run: |
+          set -euo pipefail
+          bash math-input-prototype/prepare-assets.sh
+          node math-input-prototype/tests/answer-adapter.cjs
+          python game-integration/prepare.py build/alpha48/baseline/alpha47.apk build/alpha48/overlay --vendor math-input-prototype/build/assets/vendor/mathlive
+          node --check build/alpha48/overlay/mobile/jsx/widgets/widgets.jsx.js
+          node --check build/alpha48/overlay/lib/math-editor.js
+          python game-integration/package.py build/alpha48/baseline/alpha47.apk build/alpha48/overlay build/alpha48/unsigned.apk
+      - name: Install Android SDK build tools
+        run: |
+          set -euo pipefail
+          sdkmanager --install "build-tools;36.0.0"
+      - name: Verify the permanent development signer and sign
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          CERT_SHA256: ${{ vars.CERT_SHA256 }}
+        run: |
+          set -euo pipefail
+          expected=f748d5491f94524b11631e7331bf464e8f0403fb2c235523193dea1ac04ea84d
+          configured=$(printf '%s' "$CERT_SHA256" | tr -d '[:space:]:' | tr '[:upper:]' '[:lower:]')
+          test "$configured" = "$expected"
+          test -n "$KEYSTORE_BASE64" && test -n "$STORE_PASSWORD" && test -n "$KEY_ALIAS" && test -n "$KEY_PASSWORD"
+          ks="$RUNNER_TEMP/kittens-physics-development.p12"
+          trap 'rm -f "$ks"' EXIT
+          umask 077
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$ks"
+          tools="$ANDROID_HOME/build-tools/36.0.0"
+          "$tools/zipalign" -P 16 -f 4 build/alpha48/unsigned.apk build/alpha48/aligned.apk
+          "$tools/apksigner" sign --ks "$ks" --ks-key-alias "$KEY_ALIAS" --ks-pass env:STORE_PASSWORD --key-pass env:KEY_PASSWORD --out build/alpha48/Kittens_Physics_1.6.1-alpha48.apk build/alpha48/aligned.apk
+          "$tools/zipalign" -c -P 16 4 build/alpha48/Kittens_Physics_1.6.1-alpha48.apk
+          "$tools/apksigner" verify --verbose --print-certs build/alpha48/Kittens_Physics_1.6.1-alpha48.apk | tee build/alpha48/verification.txt
+          actual=$(sed -n 's/^Signer #1 certificate SHA-256 digest: //p' build/alpha48/verification.txt | tr -d '[:space:]:' | tr '[:upper:]' '[:lower:]')
+          test "$actual" = "$expected"
+      - name: Upload signed development candidate
+        uses: actions/upload-artifact@v4
+        with:
+          name: Kittens-Physics-alpha48-development
+          path: |
+            build/alpha48/Kittens_Physics_1.6.1-alpha48.apk
+            build/alpha48/verification.txt
+          if-no-files-found: error
+          retention-days: 30

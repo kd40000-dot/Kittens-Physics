@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en" data-theme="dracula">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' file:; script-src 'self' file:; style-src 'self' file: 'unsafe-inline'; font-src 'self' file: data:; img-src 'self' file: data:; connect-src 'none'; media-src 'self' file:; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Kittens Math Input</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="vendor/mathlive/mathlive.min.js"></script>
+<script defer src="app.js"></script>
+</head>
+<body>
+<main id="content">
+<header><h1>Mathematical input</h1><select id="theme" aria-label="Theme"><option value="dracula">Dracula</option><option value="light">Light</option></select></header>
+<p class="intro">Standalone input test — no access to Kittens Physics saves. Try the three input modes, editing and navigating with the keyboard.</p>
+<p id="status" role="status">Loading local MathLive…</p>
+<section><h2>1. Simple quantities</h2>
+<p>Choose field dimensions and predict the harvest. No duplicate previews.</p>
+<div class="quantity"><label for="length">Length</label><input id="length" inputmode="numeric" enterkeyhint="next" autocomplete="off" placeholder="0"><span>m</span></div>
+<div class="quantity"><label for="width">Width</label><input id="width" inputmode="numeric" enterkeyhint="next" autocomplete="off" placeholder="0"><span>m</span></div>
+<div class="quantity"><label for="harvest">Predicted harvest</label><input id="harvest" inputmode="decimal" enterkeyhint="next" autocomplete="off" placeholder="0"><span>kg</span></div>
+</section>
+<section><h2>2. Numerical expressions</h2><p>Enter a mathematical expression for a biomass prediction. Use fractions, powers and functions directly in the field.</p>
+<label for="expression">Predicted biomass (kg)</label><div class="math-slot" id="expression-slot"></div>
+<div class="actions"><button type="button" data-keyboard="expression">Math keyboard</button><button type="button" data-next="symbolic">Next</button></div></section>
+<section><h2>3. Symbolic expressions</h2><p>Enter a function of time. This is an editor test, not an answer checker.</p>
+<label for="symbolic">B(t)</label><div class="math-slot" id="symbolic-slot"></div>
+<div class="variables" id="variables" aria-label="Insert variable"><button type="button" data-insert="K">K</button><button type="button" data-insert="C">C</button><button type="button" data-insert="r">r</button><button type="button" data-insert="t">t</button></div>
+<div class="actions"><button type="button" data-keyboard="symbolic">Math keyboard</button><button type="button" data-next="matrix">Next</button></div></section>
+<section><h2>4. Advanced notation</h2><p>Test fractions, matrices, integrals and Greek symbols. These constructs are not yet validated by the game.</p>
+<label for="matrix">Mathematical expression</label><div class="math-slot tall" id="matrix-slot"></div>
+<div class="actions"><button type="button" data-example="matrix">Matrix example</button><button type="button" data-example="integral">Integral example</button></div>
+<div class="actions"><button type="button" data-keyboard="matrix">Math keyboard</button><button type="button" id="hide">Hide keyboard</button></div></section>
+<section><h2>Editor diagnostics</h2><details><summary>Inspect exported input</summary><pre id="diagnostics"></pre></details><div class="actions"><button type="button" id="fill">Load examples</button><button type="button" id="clear">Clear all</button></div><p class="muted">Expressions are exported as LaTeX. The game’s existing answer validator is deliberately not connected in this prototype.</p></section>
+</main>
+</body></html>

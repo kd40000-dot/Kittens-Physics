@@ -1,0 +1,62 @@
+name: Build MathLive input prototype
+on:
+  push:
+    branches: [experiment/mathlive-input]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install Android SDK
+        run: |
+          set -euo pipefail
+          export ANDROID_HOME="$HOME/android-sdk"
+          export ANDROID_SDK_ROOT="$ANDROID_HOME"
+          mkdir -p "$ANDROID_HOME/cmdline-tools"
+          curl -fsSL https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip -o /tmp/cmdline-tools.zip
+          unzip -q /tmp/cmdline-tools.zip -d /tmp/android-cmdline
+          mv /tmp/android-cmdline/cmdline-tools "$ANDROID_HOME/cmdline-tools/latest"
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0"
+          echo "ANDROID_HOME=$ANDROID_HOME" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$ANDROID_HOME" >> "$GITHUB_ENV"
+      - name: Build and verify signed APK
+        run: bash math-input-prototype/build.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Kittens-Math-Input-Prototype
+          path: math-input-prototype/build/kittens-math-input-prototype.apk
+          if-no-files-found: error
+          retention-days: 30
+  browser-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Prepare offline assets
+        run: bash math-input-prototype/prepare-assets.sh
+      - name: Install browser test runner
+        run: |
+          npm install --prefix "$RUNNER_TEMP/mathlive-browser" --no-save --ignore-scripts playwright@1.56.1
+          echo "NODE_PATH=$RUNNER_TEMP/mathlive-browser/node_modules" >> "$GITHUB_ENV"
+          if command -v google-chrome >/dev/null; then
+            echo "CHROME_BIN=$(command -v google-chrome)" >> "$GITHUB_ENV"
+          else
+            "$RUNNER_TEMP/mathlive-browser/node_modules/.bin/playwright" install --with-deps chromium
+          fi
+      - name: Check real editor and offline layout
+        run: node math-input-prototype/tests/smoke.cjs

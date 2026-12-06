@@ -3,7 +3,6 @@
  const byId=id=>document.getElementById(id);
  const ids=["length","width","harvest","expression","symbolic","matrix"], mathIds=ids.slice(3);
  const fields=new Map(), status=byId("status"), keyboard=byId("game-keyboard"), palette=byId("insert-palette");
- const L=String.raw;
  const examples={length:"6",width:"6",harvest:"72",expression:"\\frac{100}{1+9e^{-3}}",symbolic:"\\frac{K}{1+Ce^{-rt}}",matrix:"\\begin{pmatrix}a&b\\\\c&d\\end{pmatrix}",integral:"\\int_0^T e^{-2at}\\,dt"};
  const key=(label,latex=label)=>({label,latex}), cmd=(label,command,name)=>({label,command,name});
  const pages={
@@ -27,7 +26,7 @@
    [key("≤","\\le"),key("≥","\\ge"),key("≠","\\ne"),key("≈","\\approx"),key("∈","\\in"),key("∝","\\propto")]
   ]}
  };
- let active=null, tab="numeric", uppercase=false, suspended=false, paletteTarget=null, paletteSelection=null;
+ let active=null, tab="numeric", uppercase=false, suspended=false, paletteTarget=null, paletteSelection=null, pendingFocus=null, focusEpoch=0;
  const grid=byId("key-grid"), tabs=byId("keyboard-tabs"), navigation=byId("key-navigation");
  function refresh(){
   const result={};for(const id of ids){const f=byId(id);result[id]=f?f.value:"";}
@@ -46,19 +45,36 @@
   });
  }
  function show(f){
-  if(suspended||palette.open)return;
-  hideVendor();active=f;keyboard.hidden=false;syncPadding();reveal(f);
+  if(suspended||palette.open||(pendingFocus&&pendingFocus!==f))return;
+  hideVendor();active=f;keyboard.dataset.target=f.id;keyboard.hidden=false;syncPadding();reveal(f);
  }
  function hide(blur=false){
-  keyboard.hidden=true;syncPadding();hideVendor();
+  focusEpoch++;pendingFocus=null;
+  keyboard.hidden=true;delete keyboard.dataset.target;syncPadding();hideVendor();
   const old=active;active=null;
   if(blur&&old&&document.activeElement===old)old.blur();
  }
  function focus(id){
   const el=byId(id);if(!el)return;
-  if(mathIds.includes(id)){el.focus();show(el);}
-  else{hide();el.focus();}
-  reveal(el);
+  if(!mathIds.includes(id)){hide();el.focus();reveal(el);return;}
+  if(suspended||palette.open)return;
+  // Release the previous MathLive editor before requesting focus in the next.
+  // Its internal focus handling may settle after the current touch event.
+  const epoch=++focusEpoch;
+  pendingFocus=el;
+  const previous=document.activeElement;
+  if(previous&&previous!==el&&previous.blur)previous.blur();
+  show(el);
+  el.focus();
+  function settle(retries){
+   if(epoch!==focusEpoch||active!==el||suspended||palette.open)return;
+   if(document.activeElement!==el){
+    el.focus();
+    if(retries>0){requestAnimationFrame(()=>settle(retries-1));return;}
+   }
+   pendingFocus=null;reveal(el);
+  }
+  requestAnimationFrame(()=>settle(2));
  }
  function next(id){
   const i=ids.indexOf(id);
@@ -129,6 +145,7 @@
    f.mathVirtualKeyboardPolicy="manual";f.setAttribute("default-mode","math");
    f.setAttribute("inputmode","none");f.setAttribute("popover-policy","off");f.setAttribute("environment-popover-policy","off");
    f.addEventListener("contextmenu",e=>e.preventDefault());
+   f.addEventListener("pointerdown",()=>{focusEpoch++;pendingFocus=null;});
    f.addEventListener("focus",()=>show(f));f.addEventListener("pointerup",()=>show(f));
    f.addEventListener("input",refresh);
    f.addEventListener("keydown",e=>{

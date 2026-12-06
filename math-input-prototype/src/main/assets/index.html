@@ -22,15 +22,37 @@
 </section>
 <section><h2>2. Numerical expressions</h2><p>Enter a mathematical expression for a biomass prediction. Use fractions, powers and functions directly in the field.</p>
 <label for="expression">Predicted biomass (kg)</label><div class="math-slot" id="expression-slot"></div>
-<div class="actions"><button type="button" data-keyboard="expression">Math keyboard</button><button type="button" data-next="symbolic">Next</button></div></section>
+<div class="actions"><button type="button" data-keyboard="expression">Math keyboard</button><button type="button" data-palette="expression">Insert</button><button type="button" data-next="symbolic">Next</button></div></section>
 <section><h2>3. Symbolic expressions</h2><p>Enter a function of time. This is an editor test, not an answer checker.</p>
 <label for="symbolic">B(t)</label><div class="math-slot" id="symbolic-slot"></div>
 <div class="variables" id="variables" aria-label="Insert variable"><button type="button" data-insert="K">K</button><button type="button" data-insert="C">C</button><button type="button" data-insert="r">r</button><button type="button" data-insert="t">t</button></div>
-<div class="actions"><button type="button" data-keyboard="symbolic">Math keyboard</button><button type="button" data-next="matrix">Next</button></div></section>
+<div class="actions"><button type="button" data-keyboard="symbolic">Math keyboard</button><button type="button" data-palette="symbolic">Insert</button><button type="button" data-next="matrix">Next</button></div></section>
 <section><h2>4. Advanced notation</h2><p>Test fractions, matrices, integrals and Greek symbols. These constructs are not yet validated by the game.</p>
 <label for="matrix">Mathematical expression</label><div class="math-slot tall" id="matrix-slot"></div>
 <div class="actions"><button type="button" data-example="matrix">Matrix example</button><button type="button" data-example="integral">Integral example</button></div>
-<div class="actions"><button type="button" data-keyboard="matrix">Math keyboard</button><button type="button" id="hide">Hide keyboard</button></div></section>
+<div class="actions"><button type="button" data-keyboard="matrix">Math keyboard</button><button type="button" data-palette="matrix">Insert</button><button type="button" id="hide">Hide keyboard</button></div></section>
 <section><h2>Editor diagnostics</h2><details><summary>Inspect exported input</summary><pre id="diagnostics"></pre></details><div class="actions"><button type="button" id="fill">Load examples</button><button type="button" id="clear">Clear all</button></div><p class="muted">Expressions are exported as LaTeX. The game’s existing answer validator is deliberately not connected in this prototype.</p></section>
 </main>
+<dialog id="insert-palette" aria-labelledby="palette-title">
+ <div class="palette-header"><h2 id="palette-title">Insert mathematical notation</h2><button type="button" id="palette-close" aria-label="Close insert palette">Close</button></div>
+ <div class="palette-grid">
+  <button data-template="\frac{#@}{#?}">a/b · Fraction</button>
+  <button data-template="#@^{#?}">xⁿ · Power</button>
+  <button data-template="\sqrt{#0}">√ · Square root</button>
+  <button data-template="\sqrt[#?]{#0}">ⁿ√ · nth root</button>
+  <button data-template="\left|#0\right|">|x| · Absolute value</button>
+  <button data-template="\log_{#?}(#?)">log · Logarithm</button>
+  <button data-template="\int_{#?}^{#?}#?\,d#?">∫ · Integral</button>
+  <button data-template="\frac{d}{d#?}#?">d/dx · Derivative</button>
+  <button data-template="\frac{d^{#?}}{d#?^{#?}}#?">dⁿ/dxⁿ · Higher derivative</button>
+  <button data-template="\sum_{#?}^{#?}#?">Σ · Sum</button>
+  <button data-template="\prod_{#?}^{#?}#?">Π · Product</button>
+  <button data-template="\lim_{#?\to#?}#?">lim · Limit</button>
+  <button data-template="\begin{pmatrix}#?&amp;#?\\#?&amp;#?\end{pmatrix}">2 × 2 matrix</button>
+  <button data-template="\arg(#0)">arg · Argument</button>
+  <button data-template="\Re(#0)">Re · Real part</button>
+  <button data-template="\Im(#0)">Im · Imaginary part</button>
+  <button data-template="\overline{#0}">z̄ · Conjugate</button>
+ </div>
+</dialog>
 </body></html>
